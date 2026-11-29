@@ -9,11 +9,13 @@ export async function generateMetadata({ searchParams }) {
 }
 
 export default async function StorefrontHomeRoute() {
-  const [featuredResponse, newestResponse, categoriesResponse, campaignsResponse] = await Promise.all([
+  const [featuredResponse, newestResponse, categoriesResponse, campaignsResponse, bestSellingResponse, recommendedResponse] = await Promise.all([
     getStorefrontApiJson("products/featured"),
     getStorefrontApiJson("products/newest?limit=8"),
     getStorefrontApiJson("categories"),
     getStorefrontApiJson("campaigns?includeProducts=1&limit=8"),
+    getStorefrontApiJson("products/bestsellers?limit=8"),
+    getStorefrontApiJson("products/recommendations"),
   ]);
 
   const initialData = {
@@ -21,6 +23,8 @@ export default async function StorefrontHomeRoute() {
     newestProducts: Array.isArray(newestResponse?.products) ? newestResponse.products : null,
     categories: Array.isArray(categoriesResponse?.categories) ? categoriesResponse.categories : null,
     campaigns: Array.isArray(campaignsResponse?.campaigns) ? campaignsResponse.campaigns : null,
+    bestSellingProducts: Array.isArray(bestSellingResponse?.products) ? bestSellingResponse.products : null,
+    recommendedProducts: Array.isArray(recommendedResponse) ? recommendedResponse : null,
   };
 
   return (

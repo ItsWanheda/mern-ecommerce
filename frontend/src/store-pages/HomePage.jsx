@@ -39,7 +39,7 @@ const SectionHeading = ({ title, href, linkLabel = "مشاهده همه" }) => (
 );
 
 const ProductGridSkeleton = ({ count = 4 }) => (
-  <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+  <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
     {Array.from({ length: count }).map((_, index) => (
       <div key={index} aria-hidden="true" className="overflow-hidden rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)]">
         <div className="aspect-square animate-pulse bg-[var(--ui-surface-raised)]" />
@@ -73,6 +73,15 @@ const HomePage = ({ initialData = null }) => {
   const [heroPaused, setHeroPaused] = useState(false);
   const [newestLoaded, setNewestLoaded] = useState(() => Array.isArray(initialData?.newestProducts));
   const [newestError, setNewestError] = useState(false);
+  const [bestSellingProducts, setBestSellingProducts] = useState(() =>
+    Array.isArray(initialData?.bestSellingProducts) ? initialData.bestSellingProducts : []
+  );
+  const [bestSellingLoaded, setBestSellingLoaded] = useState(() => Array.isArray(initialData?.bestSellingProducts));
+  const [recommendedProducts, setRecommendedProducts] = useState(() =>
+    Array.isArray(initialData?.recommendedProducts) ? initialData.recommendedProducts : []
+  );
+  const [recommendationsLoaded, setRecommendationsLoaded] = useState(() => Array.isArray(initialData?.recommendedProducts));
+  const [recentlyViewedProducts, setRecentlyViewedProducts] = useState([]);
 
   const {
     fetchFeaturedProducts,
@@ -124,6 +133,24 @@ const HomePage = ({ initialData = null }) => {
         .finally(() => { if (active) setNewestLoaded(true); });
     }
 
+    if (!Array.isArray(initialData?.bestSellingProducts)) {
+      axios.get("/products/bestsellers?limit=8")
+        .then(({ data }) => {
+          if (active) setBestSellingProducts(Array.isArray(data?.products) ? data.products : []);
+        })
+        .catch((error) => console.error("Could not load best-selling products:", error.message))
+        .finally(() => { if (active) setBestSellingLoaded(true); });
+    }
+
+    if (!Array.isArray(initialData?.recommendedProducts)) {
+      axios.get("/products/recommendations")
+        .then(({ data }) => {
+          if (active) setRecommendedProducts(Array.isArray(data) ? data : []);
+        })
+        .catch((error) => console.error("Could not load recommended products:", error.message))
+        .finally(() => { if (active) setRecommendationsLoaded(true); });
+    }
+
     if (!Array.isArray(initialData?.campaigns)) {
       const loadCampaigns = async () => {
         const { data } = await axios.get("/campaigns?includeProducts=1");
@@ -148,6 +175,17 @@ const HomePage = ({ initialData = null }) => {
 
     return () => { active = false; };
   }, [initialData, fetchFeaturedProducts, fetchNewestProducts, fetchCategories, setCategories]);
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem("computer-hardware-recently-viewed") || "[]");
+      setRecentlyViewedProducts(Array.isArray(stored)
+        ? stored.filter((item) => item?._id && item.isActive !== false).slice(0, 6)
+        : []);
+    } catch {
+      setRecentlyViewedProducts([]);
+    }
+  }, []);
 
   // The existing campaign manager supplies the hero slides. Admins can publish
   // several active campaigns with images to create a multi-image home carousel.
@@ -179,6 +217,28 @@ const HomePage = ({ initialData = null }) => {
     .flatMap((campaign) => Array.isArray(campaign.productIds) ? campaign.productIds : [])
     .filter((product) => product && typeof product === "object" && product._id && product.isActive !== false)
     .filter((product, index, all) => all.findIndex((item) => String(item._id) === String(product._id)) === index);
+
+  const featuredBrands = useMemo(() => {
+    const sourceProducts = [
+      ...featuredProducts,
+      ...bestSellingProducts,
+      ...newestProducts,
+      ...recommendedProducts,
+      ...campaignProducts,
+    ];
+    const seen = new Set();
+    return sourceProducts
+      .map((item) => item?.brand?.name || item?.brandName || item?.brand || "")
+      .filter((brand) => typeof brand === "string" && brand.trim())
+      .map((brand) => brand.trim())
+      .filter((brand) => {
+        const key = brand.toLocaleLowerCase("fa");
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 12);
+  }, [featuredProducts, bestSellingProducts, newestProducts, recommendedProducts, campaignProducts]);
 
   const retryNewest = async () => {
     setNewestLoaded(false);
@@ -266,40 +326,6 @@ const HomePage = ({ initialData = null }) => {
           </section>
         )}
 
-        <section aria-label="مزایای خرید از فروشگاه" className="grid grid-cols-2 gap-2 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-3 sm:grid-cols-4 sm:gap-3 sm:p-4">
-          {benefits.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-2 sm:gap-3 sm:px-3">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--ui-accent-soft)] text-[var(--ui-accent)] sm:h-10 sm:w-10"><Icon size={18} aria-hidden="true" /></span>
-              <span className="min-w-0">
-                <strong className="block truncate text-xs font-bold text-[var(--ui-text)] sm:text-sm">{title}</strong>
-                <span className="mt-0.5 block text-[10px] leading-4 text-[var(--ui-muted)] sm:text-[11px]">{text}</span>
-              </span>
-            </div>
-          ))}
-        </section>
-
-        {discountCampaigns.length > 0 && (
-          <section aria-labelledby="special-discounts-heading">
-            <SectionHeading title="تخفیف‌های ویژه" href="/campaigns" linkLabel="همه پیشنهادها" />
-            <div className="storefront-campaign-strip flex snap-x snap-mandatory flex-nowrap gap-3 overflow-x-auto pb-2 sm:gap-4" tabIndex={0} aria-label="پیشنهادهای ویژه فروشگاه">
-              {discountCampaigns.map((campaign) => (
-                <Link
-                  key={campaign._id}
-                  to={getCampaignPath(campaign)}
-                  className="group relative isolate flex h-[145px] w-[min(84vw,26rem)] shrink-0 snap-start items-end overflow-hidden rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface-raised)] p-4 sm:h-[170px] sm:w-[calc((100%-1rem)/2)] sm:p-5 lg:h-[185px] lg:w-[calc((100%-2rem)/3)]"
-                >
-                  <img src={optimizeCloudinaryImageUrl(campaign.image, 640)} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
-                  <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-                  <div className="max-w-full text-white">
-                    <h3 className="line-clamp-2 text-base font-extrabold leading-7 sm:text-lg"><bdi dir="auto">{campaign.title}</bdi></h3>
-                    <span className="mt-2 inline-flex items-center gap-2 text-xs font-bold">مشاهده پیشنهاد<ArrowLeft size={14} aria-hidden="true" /></span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
         <section id="shop-by-category" aria-labelledby="shop-by-category-heading" className="scroll-mt-28">
           <SectionHeading title="دسته‌بندی‌ها" href="/categories" />
           {!categoriesLoaded ? (
@@ -334,24 +360,69 @@ const HomePage = ({ initialData = null }) => {
 
 
 
+
+
+        <section aria-label="مزایای خرید از فروشگاه" className="grid grid-cols-2 gap-2 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-3 sm:grid-cols-4 sm:gap-3 sm:p-4">
+          {benefits.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-2 sm:gap-3 sm:px-3">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--ui-accent-soft)] text-[var(--ui-accent)] sm:h-10 sm:w-10"><Icon size={18} aria-hidden="true" /></span>
+              <span className="min-w-0">
+                <strong className="block truncate text-xs font-bold text-[var(--ui-text)] sm:text-sm">{title}</strong>
+                <span className="mt-0.5 block text-[10px] leading-4 text-[var(--ui-muted)] sm:text-[11px]">{text}</span>
+              </span>
+            </div>
+          ))}
+        </section>
+
+        {discountCampaigns.length > 0 && (
+          <section aria-labelledby="special-discounts-heading">
+            <SectionHeading title="تخفیف‌های ویژه" href="/campaigns" linkLabel="همه پیشنهادها" />
+            <div className="storefront-campaign-strip flex snap-x snap-mandatory flex-nowrap gap-3 overflow-x-auto pb-2 sm:gap-4" tabIndex={0} aria-label="پیشنهادهای ویژه فروشگاه">
+              {discountCampaigns.map((campaign) => (
+                <Link
+                  key={campaign._id}
+                  to={getCampaignPath(campaign)}
+                  className="group relative isolate flex h-[145px] w-[min(84vw,26rem)] shrink-0 snap-start items-end overflow-hidden rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface-raised)] p-4 sm:h-[170px] sm:w-[calc((100%-1rem)/2)] sm:p-5 lg:h-[185px] lg:w-[calc((100%-2rem)/3)]"
+                >
+                  <img src={optimizeCloudinaryImageUrl(campaign.image, 640)} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
+                  <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                  <div className="max-w-full text-white">
+                    <h3 className="line-clamp-2 text-base font-extrabold leading-7 sm:text-lg"><bdi dir="auto">{campaign.title}</bdi></h3>
+                    <span className="mt-2 inline-flex items-center gap-2 text-xs font-bold">مشاهده پیشنهاد<ArrowLeft size={14} aria-hidden="true" /></span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {campaignProducts.length > 0 && (
           <section aria-labelledby="campaign-products-heading">
             <SectionHeading title="محصولات پیشنهادها" href="/campaigns" />
-            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
               {campaignProducts.slice(0, 8).map((product) => <ProductCard key={product._id} product={product} />)}
             </div>
           </section>
         )}
 
-        <section aria-labelledby="popular-products-heading">
-          <SectionHeading title="محبوب‌ترین‌ها" href="/bestsellers" />
+        {bestSellingLoaded && bestSellingProducts.length > 0 && (
+          <section aria-labelledby="bestselling-products-heading">
+            <SectionHeading title="پرفروش‌ترین‌ها" href="/bestsellers" />
+            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
+              {bestSellingProducts.slice(0, 8).map((product) => <ProductCard key={product._id} product={product} />)}
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="featured-products-heading">
+          <SectionHeading title="منتخب فروشگاه" href="/featured-products" />
           {featuredProducts.length > 0 ? (
-            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
               {featuredProducts.slice(0, 8).map((product) => <ProductCard key={product._id} product={product} />)}
             </div>
           ) : (
             <EmptyCollection
-              title="هنوز محصولی برای محبوب‌ترین‌ها انتخاب نشده است"
+              title="هنوز محصولی برای منتخب فروشگاه انتخاب نشده است"
               text="محصولاتی که مدیریت فروشگاه پیشنهاد می‌کند، پس از فعال‌سازی در این بخش نمایش داده می‌شوند."
               href="/shop"
             />
@@ -371,7 +442,7 @@ const HomePage = ({ initialData = null }) => {
               </button>
             </div>
           ) : newestProducts.length > 0 ? (
-            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
               {newestProducts.slice(0, 8).map((product) => <ProductCard key={product._id} product={product} />)}
             </div>
           ) : (
@@ -379,6 +450,41 @@ const HomePage = ({ initialData = null }) => {
           )}
         </section>
 
+
+        {recommendationsLoaded && recommendedProducts.length > 0 && (
+          <section aria-labelledby="recommended-products-heading">
+            <SectionHeading title="پیشنهادهایی برای شما" href="/shop" />
+            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
+              {recommendedProducts.slice(0, 8).map((product) => <ProductCard key={product._id} product={product} />)}
+            </div>
+          </section>
+        )}
+
+        {featuredBrands.length > 0 && (
+          <section aria-labelledby="featured-brands-heading">
+            <SectionHeading title="برندهای سخت‌افزار" href="/shop" />
+            <div className="flex flex-wrap gap-2 sm:gap-3">
+              {featuredBrands.map((brand) => (
+                <Link
+                  key={brand}
+                  to={"/shop?q=" + encodeURIComponent(brand)}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-4 py-2 text-sm font-semibold text-[var(--ui-text)] transition hover:border-[var(--ui-accent)] hover:bg-[var(--ui-accent-soft)] hover:text-[var(--ui-text-strong)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)]"
+                >
+                  {brand}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {recentlyViewedProducts.length > 0 && (
+          <section aria-labelledby="recently-viewed-products-heading">
+            <SectionHeading title="بازدیدهای اخیر شما" href="/shop" />
+            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
+              {recentlyViewedProducts.slice(0, 6).map((product) => <ProductCard key={product._id} product={product} />)}
+            </div>
+          </section>
+        )}
 
       </div>
     </main>
