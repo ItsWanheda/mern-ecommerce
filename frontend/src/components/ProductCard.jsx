@@ -151,7 +151,11 @@ const ProductCard = ({ product }) => {
           <span className="pointer-events-none absolute bottom-3 start-3 rounded-full border border-[var(--ui-border)] bg-[var(--ui-surface)]/95 px-2.5 py-1 text-[10px] font-semibold text-[var(--ui-accent)] shadow-sm">
             موجودی محدود
           </span>
-        ) : null}
+        ) : (
+          <span className="pointer-events-none absolute bottom-3 start-3 rounded-full border border-[var(--ui-success)]/25 bg-[var(--ui-success)]/10 px-2.5 py-1 text-[10px] font-semibold text-[var(--ui-success)] shadow-sm">
+            موجود
+          </span>
+        )}
 
         <span className="pointer-events-none absolute bottom-3 end-3 inline-flex h-8 w-8 translate-y-1 items-center justify-center rounded-full bg-[var(--ui-surface)]/95 text-[var(--ui-text)] opacity-0 shadow-sm transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
           <ArrowUpLeft size={16} aria-hidden="true" />
