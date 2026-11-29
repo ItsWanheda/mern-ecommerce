@@ -140,3 +140,28 @@ test("homepage keeps categories swipeable while product sections remain vertical
   assert.match(css, /\.storefront-category-strip\s*\{/);
   assert.match(css, /overscroll-behavior-inline:\s*contain/);
 });
+
+
+test("product cards show image-first layouts and explicit stock status", async () => {
+  const card = await readSource("../src/components/ProductCard.jsx");
+  assert.match(card, /aspect-square/);
+  assert.match(card, /line-clamp-2/);
+  assert.match(card, /موجودی محدود/);
+  assert.match(card, /ناموجود/);
+  assert.match(card, /موجود/);
+  assert.match(card, /getProductDiscountPercent/);
+});
+
+test("storefront search history, cart drawer and product comparison remain available", async () => {
+  const navbar = await readSource("../src/components/Navbar.jsx");
+  const details = await readSource("../src/store-pages/ProductDetailsPage.jsx");
+
+  assert.match(navbar, /RECENT_SEARCHES_KEY/);
+  assert.match(navbar, /جست‌وجوهای اخیر/);
+  assert.match(navbar, /store-cart-drawer/);
+  assert.match(navbar, /aria-modal="true"/);
+  assert.match(navbar, /updateQuantity\(item/);
+  assert.match(details, /مقایسه با محصولات مشابه/);
+  assert.match(details, /product-specification-comparison/);
+  assert.match(details, /comparisonSpecificationRows/);
+});
