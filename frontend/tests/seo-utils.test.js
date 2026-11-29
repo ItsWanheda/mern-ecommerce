@@ -20,6 +20,14 @@ test("static and private metadata contain the expected canonical route entries",
   assert.equal(PRIVATE_ROUTE_META["/secret-dashboard"].title, "پنل مدیریت");
 });
 
+test("account and email verification routes are private metadata entries", () => {
+  for (const path of ["/account", "/verify-email", "/confirm-email-change"]) {
+    assert.ok(PRIVATE_ROUTE_META[path], path + " must be marked private so generateMetadata emits noindex");
+    assert.ok(PRIVATE_ROUTE_META[path].title);
+    assert.ok(PRIVATE_ROUTE_META[path].description);
+  }
+});
+
 test("SEO text collapses whitespace without damaging Persian text", () => {
   assert.equal(normalizeSeoText("  پردازنده\n\n   قدرتمند  ", "fallback", 100), "پردازنده قدرتمند");
   assert.equal(normalizeSeoText("", "fallback text", 8), "fallback");

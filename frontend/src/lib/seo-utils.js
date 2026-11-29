@@ -60,6 +60,18 @@ export const STATIC_PAGE_META = {
 };
 
 export const PRIVATE_ROUTE_META = {
+  "/account": {
+    title: "مدیریت حساب کاربری",
+    description: "مدیریت اطلاعات حساب، سفارش‌ها و تنظیمات حساب کاربری Computer Hardware.",
+  },
+  "/confirm-email-change": {
+    title: "تأیید تغییر ایمیل",
+    description: "تأیید تغییر نشانی ایمیل حساب کاربری Computer Hardware.",
+  },
+  "/verify-email": {
+    title: "تأیید نشانی ایمیل",
+    description: "تأیید نشانی ایمیل حساب کاربری Computer Hardware.",
+  },
   "/login": {
     title: "ورود به حساب کاربری",
     description: "ورود به حساب کاربری Computer Hardware.",
