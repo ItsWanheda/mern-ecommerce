@@ -303,6 +303,7 @@ export const getSearchedProducts = async (req, res) => {
       priceAsc: { effectivePrice: 1, _id: 1 },
       priceDesc: { effectivePrice: -1, _id: -1 },
       nameAsc: { name: 1, _id: 1 },
+      discount: { discountPercent: -1, createdAt: -1, _id: -1 },
     };
     const sort = sortMap[req.query.sort] || sortMap.newest;
     const priceDirection = req.query.sort === "priceAsc" ? 1 : req.query.sort === "priceDesc" ? -1 : 0;
@@ -1084,6 +1085,7 @@ export const getProductsByCategory = async (req, res) => {
       : sortKey === "priceDesc" ? { effectivePrice: -1, _id: -1 }
       : sortKey === "nameAsc" ? { name: 1, _id: 1 }
       : sortKey === "oldest" ? { createdAt: 1, _id: 1 }
+      : sortKey === "discount" ? { discountPercent: -1, createdAt: -1, _id: -1 }
       : { createdAt: -1, _id: -1 };
 
     const facetCacheVersion = await getProductDerivedCacheVersion();
