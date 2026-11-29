@@ -1,115 +1,91 @@
-
-
+/* Shared brand colors */
 :root {
-  /* Primitive RGB values: the only source of truth for the shared palette. */
-  /* Backgrounds */
-  --color-canvas: 8 8 8;
-  --color-surface: 17 17 17;
-  --color-surface-raised: 25 25 25;
-  --color-surface-muted: 32 32 32;
+  --brand-blue: 37 99 235;
+  --brand-blue-hover: 29 78 216;
+  --brand-blue-dark: 79 131 241;
+  --brand-blue-dark-hover: 107 151 245;
+}
 
-  /* Text */
---color-strong: 198 243 106;
---color-strong-hover: 177 225 77;
-  --color-ink: 220 220 220;
-  --color-ink-strong: 245 245 245;
-  --color-muted: 155 155 155;
-  --color-muted-soft: 115 115 115;
+/* Light theme */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
 
-  /* Borders */
-  --color-border: 45 45 45;
-  --color-border-strong: 65 65 65;
+  --color-canvas: 245 247 250;
+  --color-surface: 255 255 255;
+  --color-surface-raised: 248 250 252;
+  --color-surface-muted: 241 245 249;
 
-  /* Interactive states */
-  --color-hover: 32 32 32;
+  --color-ink: 51 65 85;
+  --color-ink-strong: 17 24 39;
+  --color-muted: 100 116 139;
+  --color-muted-soft: 148 163 184;
 
-  /* Brand — Electric Lime */
-  --color-brand: 198 243 106;
-  --color-brand-hover: 177 225 77;
-  --color-brand-soft: 38 48 25;
-  --color-brand-deep: 153 194 69;
-  --color-brand-muted: 130 155 91;
+  --color-border: 226 232 240;
+  --color-border-strong: 203 213 225;
 
-  /* Status */
-  --color-disabled: 90 90 90;
-  --color-success: 105 190 125;
-  --color-danger: 239 91 91;
-  --color-warning: 240 183 76;
+  --color-brand: 37 99 235;
+  --color-brand-hover: 29 78 216;
+  --color-brand-soft: 239 246 255;
+  --color-on-brand: 255 255 255;
 
-  /* Contrast */
-  --color-on-brand: 8 8 8;
+  --ui-chart-grid: #E5EAF0;
+  --ui-overlay: rgb(15 23 42 / 0.45);
+  --ui-shadow-color: rgb(15 23 42 / 0.08);
+}
 
+/* Dark theme */
+[data-theme="dark"] {
   color-scheme: dark;
-  /* Core surfaces */
+
+  --color-canvas: 17 19 24;
+  --color-surface: 25 29 37;
+  --color-surface-raised: 34 40 51;
+  --color-surface-muted: 41 47 58;
+
+  --color-ink: 203 213 225;
+  --color-ink-strong: 241 245 249;
+  --color-muted: 161 170 184;
+  --color-muted-soft: 132 144 161;
+
+  --color-border: 48 54 66;
+  --color-border-strong: 65 75 91;
+
+  --color-brand: 79 131 241;
+  --color-brand-hover: 107 151 245;
+  --color-brand-soft: 32 45 70;
+  --color-on-brand: 255 255 255;
+
+  --ui-chart-grid: #303642;
+  --ui-overlay: rgb(0 0 0 / 0.68);
+  --ui-shadow-color: rgb(0 0 0 / 0.28);
+}
+
+/* Semantic variables shared by both themes */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
   --ui-canvas: rgb(var(--color-canvas));
   --ui-surface: rgb(var(--color-surface));
   --ui-surface-raised: rgb(var(--color-surface-raised));
-  --ui-input-bg: rgb(22 22 22);
   --ui-surface-muted: rgb(var(--color-surface-muted));
+  --ui-input-bg: var(--ui-surface);
 
-  /* Typography */
   --ui-text: rgb(var(--color-ink));
   --ui-text-strong: rgb(var(--color-ink-strong));
   --ui-muted: rgb(var(--color-muted));
 
-  /* Borders */
   --ui-border: rgb(var(--color-border));
   --ui-border-strong: rgb(var(--color-border-strong));
 
-  /* Interaction */
-  --ui-hover: rgb(var(--color-hover));
   --ui-accent: rgb(var(--color-brand));
   --ui-accent-hover: rgb(var(--color-brand-hover));
-  --ui-accent-soft: rgb(var(--color-brand) / 0.12);
+  --ui-accent-soft: rgb(var(--color-brand-soft));
   --ui-focus: var(--ui-accent);
 
-  /* Charts */
-  --ui-chart-grid: #303030;
-  --ui-chart-axis: var(--ui-muted);
-  --ui-chart-secondary: #8B9BC5;
-
-  /* Overlays and shadows */
-  --ui-overlay: rgb(0 0 0 / 0.72);
-  --ui-shadow-color: rgb(0 0 0 / 0.45);
-
-  /* Strong surfaces */
-  --ui-strong-surface: rgb(var(--color-strong));
-  --ui-strong-hover: rgb(var(--color-strong-hover));
-
-  /* Inverse text */
-  --ui-inverse-text: rgb(8 8 8);
   --ui-button-text: rgb(var(--color-on-brand));
-
-  /* Disabled states */
-  --ui-disabled-bg: rgb(35 35 35);
-  --ui-disabled-text: rgb(var(--color-disabled));
-
-  /* Success */
-  --ui-success: rgb(var(--color-success));
-  --ui-success-bg: #14251A;
-  --ui-success-border: #285638;
-
-  /* Danger */
-  --ui-danger: rgb(var(--color-danger));
-  --ui-danger-bg: #291716;
-  --ui-danger-border: #65302D;
-
-  /* Warning */
-  --ui-warning: rgb(var(--color-warning));
-  --ui-warning-bg: #292213;
-  --ui-warning-border: #65502A;
-
-  /* Store aliases */
-  --store-canvas: var(--ui-canvas);
-  --store-surface: var(--ui-surface);
-  --store-ink: var(--ui-text);
-  --store-muted: var(--ui-muted);
-
-  /* Brand aliases */
-  --brand-primary: var(--ui-accent);
-  --brand-hover: var(--ui-accent-hover);
-  --brand-muted: rgb(var(--color-brand-muted));
-  --brand-soft: var(--ui-accent-soft);
+  --ui-chart-axis: var(--ui-muted);
+  --ui-shadow-color: var(--ui-shadow-color);
 }
 
 @tailwind base;
@@ -142,61 +118,61 @@
   }
 
   /* Primary action buttons */
-.storefront-page button[class*="bg-lime"],
-.storefront-page button[class*="bg-brand"],
-.admin-workspace button[class*="bg-lime"],
-.admin-workspace button[class*="bg-brand"] {
-  color: var(--ui-button-text);
-}
+  .storefront-page button[class*="bg-lime"],
+  .storefront-page button[class*="bg-brand"],
+  .admin-workspace button[class*="bg-lime"],
+  .admin-workspace button[class*="bg-brand"] {
+    color: var(--ui-button-text);
+  }
 
-/* Standard buttons */
-.storefront-page button,
-.admin-workspace button {
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease;
-}
+  /* Standard buttons */
+  .storefront-page button,
+  .admin-workspace button {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease;
+  }
 
-/* Inputs */
-input,
-textarea,
-select {
-  color: var(--ui-text);
-  accent-color: var(--ui-accent);
-}
+  /* Inputs */
+  input,
+  textarea,
+  select {
+    color: var(--ui-text);
+    accent-color: var(--ui-accent);
+  }
 
-input::placeholder,
-textarea::placeholder {
-  color: var(--ui-muted);
-  opacity: 1;
-}
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ui-muted);
+    opacity: 1;
+  }
 
-/* Native select options */
-select,
-option {
-  background-color: var(--ui-surface-raised);
-  color: var(--ui-text);
-}
+  /* Native select options */
+  select,
+  option {
+    background-color: var(--ui-surface-raised);
+    color: var(--ui-text);
+  }
 
-/* Checkbox and radio */
-input[type="checkbox"],
-input[type="radio"] {
-  accent-color: var(--ui-accent);
-}
+  /* Checkbox and radio */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--ui-accent);
+  }
 
-/* Selection */
-::selection {
-  background: var(--ui-accent);
-  color: var(--ui-inverse-text);
-}
+  /* Selection */
+  ::selection {
+    background: var(--ui-accent);
+    color: var(--ui-inverse-text);
+  }
 
-/* Scrollbars */
-* {
-  scrollbar-color:
-    var(--ui-border-strong)
-    var(--ui-surface);
-}
+  /* Scrollbars */
+  * {
+    scrollbar-color:
+      var(--ui-border-strong) var(--ui-surface);
+  }
+
   button,
   input,
   textarea,
@@ -211,27 +187,110 @@ input[type="radio"] {
   input[type="password"] {
     unicode-bidi: plaintext;
   }
+
   /* Override physical Tailwind utilities where RTL should mirror the layout. */
-  .text-left { text-align: right !important; }
-  .text-right { text-align: left !important; }
-  .ml-1 { margin-left: 0 !important; margin-right: 0.25rem !important; }
-  .ml-2 { margin-left: 0 !important; margin-right: 0.5rem !important; }
-  .ml-3 { margin-left: 0 !important; margin-right: 0.75rem !important; }
-  .ml-4 { margin-left: 0 !important; margin-right: 1rem !important; }
-  .mr-1 { margin-right: 0 !important; margin-left: 0.25rem !important; }
-  .mr-2 { margin-right: 0 !important; margin-left: 0.5rem !important; }
-  .mr-3 { margin-right: 0 !important; margin-left: 0.75rem !important; }
-  .mr-4 { margin-right: 0 !important; margin-left: 1rem !important; }
-  input[type="email"], input[type="url"], input[type="password"] { direction: ltr; text-align: left; }
-  .pl-11.pr-4 { padding-left: 1rem !important; padding-right: 2.75rem !important; }
-  .pl-11.pr-12 { padding-left: 1rem !important; padding-right: 3rem !important; }
-  .absolute.left-3 { left: auto !important; right: 0.75rem !important; }
-  .absolute.left-4 { left: auto !important; right: 1rem !important; }
-  .absolute.left-8 { left: auto !important; right: 2rem !important; }
-  .absolute.right-3 { right: auto !important; left: 0.75rem !important; }
-  .absolute.right-5 { right: auto !important; left: 1.25rem !important; }
-  .md\\:right-0 { right: auto !important; left: 0 !important; }
-  input[type="email"], input[type="url"], input[type="password"] { direction: ltr; text-align: left; }
+  .text-left {
+    text-align: right !important;
+  }
+
+  .text-right {
+    text-align: left !important;
+  }
+
+  .ml-1 {
+    margin-left: 0 !important;
+    margin-right: 0.25rem !important;
+  }
+
+  .ml-2 {
+    margin-left: 0 !important;
+    margin-right: 0.5rem !important;
+  }
+
+  .ml-3 {
+    margin-left: 0 !important;
+    margin-right: 0.75rem !important;
+  }
+
+  .ml-4 {
+    margin-left: 0 !important;
+    margin-right: 1rem !important;
+  }
+
+  .mr-1 {
+    margin-right: 0 !important;
+    margin-left: 0.25rem !important;
+  }
+
+  .mr-2 {
+    margin-right: 0 !important;
+    margin-left: 0.5rem !important;
+  }
+
+  .mr-3 {
+    margin-right: 0 !important;
+    margin-left: 0.75rem !important;
+  }
+
+  .mr-4 {
+    margin-right: 0 !important;
+    margin-left: 1rem !important;
+  }
+
+  input[type="email"],
+  input[type="url"],
+  input[type="password"] {
+    direction: ltr;
+    text-align: left;
+  }
+
+  .pl-11.pr-4 {
+    padding-left: 1rem !important;
+    padding-right: 2.75rem !important;
+  }
+
+  .pl-11.pr-12 {
+    padding-left: 1rem !important;
+    padding-right: 3rem !important;
+  }
+
+  .absolute.left-3 {
+    left: auto !important;
+    right: 0.75rem !important;
+  }
+
+  .absolute.left-4 {
+    left: auto !important;
+    right: 1rem !important;
+  }
+
+  .absolute.left-8 {
+    left: auto !important;
+    right: 2rem !important;
+  }
+
+  .absolute.right-3 {
+    right: auto !important;
+    left: 0.75rem !important;
+  }
+
+  .absolute.right-5 {
+    right: auto !important;
+    left: 1.25rem !important;
+  }
+
+  .md\\:right-0 {
+    right: auto !important;
+    left: 0 !important;
+  }
+
+  input[type="email"],
+  input[type="url"],
+  input[type="password"] {
+    direction: ltr;
+    text-align: left;
+  }
+
   /* Keep the custom Lucide visibility toggle as the only password-eye control.
      Edge adds its own native reveal button to password inputs otherwise. */
   input[type="password"]::-ms-reveal,
@@ -252,69 +311,98 @@ input[type="radio"] {
   -webkit-appearance: none;
   background: transparent;
   pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
 }
 
 .price-range-slider::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 5px;
   background: transparent;
 }
 
 .price-range-slider::-moz-range-track {
-  height: 4px;
+  height: 5px;
   background: transparent;
 }
 
 .price-range-slider::-webkit-slider-thumb {
-  width: 18px;
-  height: 18px;
-  margin-top: -7px;
+  width: 22px;
+  height: 22px;
+  margin-top: -8.5px;
   appearance: none;
   -webkit-appearance: none;
   border: 3px solid var(--ui-surface);
-  border-radius: 9999px;
+  border-radius: 50%;
   background: var(--ui-accent);
-  box-shadow: 0 0 0 1px var(--ui-accent), 0 2px 6px var(--ui-shadow-color);
+  box-shadow:
+    0 0 0 1px var(--ui-accent),
+    0 2px 8px var(--ui-shadow-color);
   pointer-events: auto;
   cursor: grab;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .price-range-slider::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
+  width: 22px;
+  height: 22px;
   border: 3px solid var(--ui-surface);
-  border-radius: 9999px;
+  border-radius: 50%;
   background: var(--ui-accent);
-  box-shadow: 0 0 0 1px var(--ui-accent), 0 2px 6px var(--ui-shadow-color);
+  box-shadow:
+    0 0 0 1px var(--ui-accent),
+    0 2px 8px var(--ui-shadow-color);
   pointer-events: auto;
   cursor: grab;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
 }
+
 
 .price-range-slider:active::-webkit-slider-thumb,
 .price-range-slider:active::-moz-range-thumb {
   cursor: grabbing;
+  transform: scale(1.12);
+  box-shadow: 0 0 0 5px var(--ui-accent-soft);
 }
 
 .price-range-slider:focus-visible {
   outline: none;
 }
 
-.price-range-slider:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 3px var(--ui-accent-soft), 0 0 0 1px var(--ui-accent);
-}
-
+.price-range-slider:focus-visible::-webkit-slider-thumb,
 .price-range-slider:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 3px var(--ui-accent-soft), 0 0 0 1px var(--ui-accent);
+  box-shadow: 0 0 0 5px var(--ui-accent-soft);
 }
 
 .price-range-slider:disabled {
   cursor: not-allowed;
 }
 
+.price-range-fill {
+  transition:
+    left 100ms ease-out,
+    right 100ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .price-range-slider::-webkit-slider-thumb,
+  .price-range-slider::-moz-range-thumb,
+  .price-range-fill {
+    transition: none;
+  }
+}
+
+
 @keyframes searchPanelIn {
   from {
     opacity: 0;
     transform: translateY(12px) scale(0.985);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -348,7 +436,7 @@ button {
   box-shadow: 0 12px 32px -28px var(--ui-shadow-color);
 }
 
-.admin-layout > .admin-nav-panel {
+.admin-layout>.admin-nav-panel {
   border-color: var(--ui-border);
   border-radius: 1rem;
   background: var(--ui-surface);
@@ -368,13 +456,13 @@ button {
   color: var(--ui-text);
 }
 
-.admin-workspace > :first-child {
+.admin-workspace> :first-child {
   width: 100%;
   max-width: 92rem;
   margin-inline: auto;
 }
 
-.admin-workspace > :first-child > :first-child {
+.admin-workspace> :first-child> :first-child {
   min-width: 0;
   border: 1px solid var(--ui-border);
   border-radius: 1rem;
@@ -382,7 +470,7 @@ button {
   padding: 1rem 1.125rem;
 }
 
-.admin-workspace > :first-child > :first-child :is(h2, h3) {
+.admin-workspace> :first-child> :first-child :is(h2, h3) {
   color: var(--ui-text);
   line-height: 1.4;
 }
@@ -483,7 +571,7 @@ input[type="search"]::-webkit-search-decoration {
   overflow-wrap: anywhere;
 }
 
-.storefront-page > div[class*="max-w-"] {
+.storefront-page>div[class*="max-w-"] {
   width: 100%;
   max-width: none !important;
 }
@@ -522,7 +610,7 @@ input[type="search"]::-webkit-search-decoration {
   box-shadow: 0 8px 28px -26px var(--ui-shadow-color);
 }
 
-.storefront-header > div:first-child {
+.storefront-header>div:first-child {
   background: var(--ui-surface-raised);
   color: var(--ui-text-strong);
 }
@@ -579,7 +667,7 @@ input[type="search"]::-webkit-search-decoration {
 
 .product-card__image-frame,
 .product-card__image-link {
-  background: var(--ui-surface-raised);
+  background: transparent;
 }
 
 .product-card__title {
@@ -613,6 +701,7 @@ input[type="search"]::-webkit-search-decoration {
 .storefront-footer {
   overflow: hidden;
 }
+
 .storefront-campaign-strip {
   scroll-behavior: smooth;
   overscroll-behavior-inline: contain;
@@ -650,8 +739,8 @@ input[type="search"]::-webkit-search-decoration {
   isolation: isolate;
 }
 
-.storefront-account-page > div,
-.storefront-account-page > section {
+.storefront-account-page>div,
+.storefront-account-page>section {
   min-width: 0;
 }
 
@@ -715,6 +804,7 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
+
   .storefront-header nav[aria-label="پیمایش اصلی"] a[href="/bestsellers"],
   .storefront-header nav[aria-label="پیمایش اصلی"] a[href="/new-arrivals"] {
     display: none;
@@ -722,7 +812,7 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 @media (max-width: 380px) {
-  .product-mobile-buybar > div {
+  .product-mobile-buybar>div {
     gap: 0.5rem;
   }
 
@@ -732,12 +822,13 @@ input[type="search"]::-webkit-search-decoration {
     font-size: 0.75rem;
   }
 
-  .product-mobile-buybar > div > div {
+  .product-mobile-buybar>div>div {
     max-width: 40%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .storefront-page *,
   .storefront-footer *,
   .storefront-header * {
@@ -746,4 +837,78 @@ input[type="search"]::-webkit-search-decoration {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Mobile category filter dialog */
+.category-filter-dialog__content {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 767px) and (max-height: 480px) {
+  .category-filter-dialog {
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+/* ==========================================
+   CATEGORY FILTERS — DARK THEME CONTRAST
+   ========================================== */
+
+.category-filter-controls {
+  color: var(--ui-text);
+  color-scheme: dark;
+}
+
+/* Main headings and labels */
+.category-filter-controls .text-ink,
+.category-filter-controls .text-ink-strong {
+  color: var(--ui-text-strong) !important;
+}
+
+/* Secondary labels and descriptions */
+.category-filter-controls .text-muted,
+.category-filter-controls .text-muted-soft {
+  color: var(--ui-muted) !important;
+}
+
+/* Input and select foreground/background */
+.category-filter-controls :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea) {
+  color: var(--ui-text) !important;
+  background-color: var(--ui-input-bg);
+}
+
+/* Native select options */
+.category-filter-controls select option {
+  color: var(--ui-text);
+  background-color: var(--ui-input-bg);
+}
+
+/* Input placeholders */
+.category-filter-controls input::placeholder,
+.category-filter-controls textarea::placeholder {
+  color: var(--ui-muted);
+  opacity: 1;
+}
+
+/* Keep checkbox visibility consistent */
+.category-filter-controls input[type="checkbox"] {
+  accent-color: var(--ui-accent);
+}
+
+.category-filter-clear,
+.category-filter-controls .category-filter-clear {
+  color: var(--ui-text-strong) !important;
+}
+
+.category-filter-clear:hover {
+  color: var(--ui-text-strong) !important;
+}
+
+.category-filter-clear:disabled {
+  color: var(--ui-muted) !important;
 }

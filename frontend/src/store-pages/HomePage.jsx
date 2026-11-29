@@ -303,7 +303,7 @@ const HomePage = ({ initialData = null }) => {
         <section id="shop-by-category" aria-labelledby="shop-by-category-heading" className="scroll-mt-28">
           <SectionHeading title="دسته‌بندی‌ها" href="/categories" />
           {!categoriesLoaded ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2.5 min-[480px]:grid-cols-3 min-[480px]:gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
               {Array.from({ length: 5 }).map((_, index) => <div key={index} className="aspect-[1.3/1] animate-pulse rounded-2xl bg-[var(--ui-surface-raised)]" />)}
             </div>
           ) : categoriesError && categories.length === 0 ? (
@@ -313,7 +313,7 @@ const HomePage = ({ initialData = null }) => {
               <button type="button" onClick={() => fetchCategories()} className="mt-3 inline-flex min-h-9 items-center justify-center rounded-xl border border-[var(--ui-danger-border)] px-4 text-xs font-semibold">تلاش دوباره</button>
             </div>
           ) : categories.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2.5 min-[480px]:grid-cols-3 min-[480px]:gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
               {categories.map((category) => <CategoryItem key={category.href} category={category} />)}
             </div>
           ) : (
