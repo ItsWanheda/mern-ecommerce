@@ -511,6 +511,7 @@ const Navbar = () => {
   };
 
   const selectProductSuggestion = (product) => {
+    rememberSearch(suggestionQuery);
     setActiveSearchSurface(null);
     setDesktopFiltersOpen(false);
     setMobileSearchOpen(false);
@@ -1648,23 +1649,46 @@ const Navbar = () => {
                       </span>
                     )}
                   </Link>
-                  <Link
-                    to="/cart"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="col-span-2 flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 py-3 text-sm font-semibold text-[var(--ui-text-strong)] transition hover:border-[var(--ui-border-strong)] hover:bg-[var(--ui-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ui-focus)]"
-                  >
-                    <span className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--ui-surface-raised)] text-[var(--ui-accent)]">
-                        <ShoppingCart size={18} aria-hidden="true" />
+                  {isAdminPage ? (
+                    <Link
+                      to="/cart"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="col-span-2 flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 py-3 text-sm font-semibold text-[var(--ui-text-strong)] transition hover:border-[var(--ui-border-strong)] hover:bg-[var(--ui-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ui-focus)]"
+                    >
+                      <span className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--ui-surface-raised)] text-[var(--ui-accent)]">
+                          <ShoppingCart size={18} aria-hidden="true" />
+                        </span>
+                        سبد خرید
                       </span>
-                      سبد خرید
-                    </span>
-                    {cart.length > 0 && (
-                      <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-[var(--ui-accent)] px-2 py-1 text-xs font-bold text-[var(--ui-button-text)]">
-                        {new Intl.NumberFormat("fa-IR").format(cart.length)}
+                      {cart.length > 0 && (
+                        <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-[var(--ui-accent)] px-2 py-1 text-xs font-bold text-[var(--ui-button-text)]">
+                          {new Intl.NumberFormat("fa-IR").format(cart.length)}
+                        </span>
+                      )}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setCartDrawerOpen(true);
+                      }}
+                      className="col-span-2 flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 py-3 text-sm font-semibold text-[var(--ui-text-strong)] transition hover:border-[var(--ui-border-strong)] hover:bg-[var(--ui-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ui-focus)]"
+                    >
+                      <span className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--ui-surface-raised)] text-[var(--ui-accent)]">
+                          <ShoppingCart size={18} aria-hidden="true" />
+                        </span>
+                        سبد خرید
                       </span>
-                    )}
-                  </Link>
+                      {cart.length > 0 && (
+                        <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-[var(--ui-accent)] px-2 py-1 text-xs font-bold text-[var(--ui-button-text)]">
+                          {new Intl.NumberFormat("fa-IR").format(cart.length)}
+                        </span>
+                      )}
+                    </button>
+                  )}
                 </div>
                 {!isAdminPage && (
                   <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-3">
