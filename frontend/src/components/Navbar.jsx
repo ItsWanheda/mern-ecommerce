@@ -37,6 +37,7 @@ const sortOptions = [
   ["oldest", "قدیمی‌ترین"],
   ["priceAsc", "ارزان‌ترین"],
   ["priceDesc", "گران‌ترین"],
+  ["discount", "بیشترین تخفیف"],
   ["nameAsc", "نام محصول (الف تا ی)"],
 ];
 
@@ -65,6 +66,8 @@ const categoryPath = (category, categories) => {
   }
   return parts.join(" / ");
 };
+
+const RECENT_SEARCHES_KEY = "computer-hardware-recent-searches";
 
 const fieldClass =
   "mt-1 min-h-11 w-full rounded-xl border border-[var(--ui-border-strong)] bg-[var(--ui-surface)] px-3 py-2 text-sm text-[var(--ui-text)] outline-none transition focus:border-[var(--ui-accent)] focus:ring-2 focus:ring-[var(--ui-focus)]/20";
@@ -177,6 +180,7 @@ const Navbar = () => {
   const mobileMenuScrollPositionRef = useRef(0);
   const [expandedCategories, setExpandedCategories] = useState({});
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [recentSearches, setRecentSearches] = useState([]);
   const [activeSearchSurface, setActiveSearchSurface] = useState(null);
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
   const [searchSuggestions, setSearchSuggestions] = useState({
@@ -191,7 +195,20 @@ const Navbar = () => {
     setMobileSearchOpen(false);
     setActiveSearchSurface(null);
   });
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(RECENT_SEARCHES_KEY) || "[]");
+      setRecentSearches(
+        Array.isArray(stored)
+          ? stored.filter((query) => typeof query === "string" && query.trim()).slice(0, 5)
+          : [],
+      );
+    } catch {
+      setRecentSearches([]);
+    }
+  }, []);
   const suggestionQuery = filters.q.trim();
+  const recentSearchOptions = suggestionQuery.length < 2 ? recentSearches : [];
   const appliedFilterParams = new URLSearchParams(
     location.pathname === "/shop" ? location.search : "",
   );
@@ -446,6 +463,33 @@ const Navbar = () => {
   const linkClass = ({ isActive }) =>
     `inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] ${isActive ? "bg-[var(--ui-surface-raised)] text-[var(--ui-text)]" : "text-[var(--ui-muted)] hover:bg-[var(--ui-surface-raised)] hover:text-[var(--ui-text)]"}`;
 
+  const rememberSearch = (value) => {
+    const query = String(value || "").trim();
+    if (!query) return;
+    const next = [
+      query,
+      ...recentSearches.filter(
+        (entry) => entry.toLocaleLowerCase("fa") !== query.toLocaleLowerCase("fa"),
+      ),
+    ].slice(0, 5);
+    setRecentSearches(next);
+    try {
+      window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+    } catch {
+      // Search remains usable when browser storage is unavailable.
+    }
+  };
+
+  const selectRecentSearch = (query) => {
+    rememberSearch(query);
+    setFilters({ ...defaultFilters, q: query });
+    setActiveSuggestionIndex(-1);
+    const params = new URLSearchParams();
+    params.set("q", query);
+    params.set("page", "1");
+    navigateToShop(params);
+  };
+
   const navigateToShop = (params) => {
     const query = params.toString();
     navigate({ pathname: "/shop", search: query ? `?${query}` : "" });
@@ -471,7 +515,7 @@ const Navbar = () => {
 
   const handleSuggestionKeyDown = (event) => {
     const suggestionCount =
-      categorySuggestions.length + searchSuggestions.products.length;
+      recentSearchOptions.length + categorySuggestions.length + searchSuggestions.products.length;
     if (event.key === "Escape") {
       setActiveSearchSurface(null);
       setActiveSuggestionIndex(-1);
@@ -489,12 +533,16 @@ const Navbar = () => {
       );
     } else if (event.key === "Enter" && activeSuggestionIndex >= 0) {
       event.preventDefault();
-      if (activeSuggestionIndex < categorySuggestions.length) {
-        selectCategorySuggestion(categorySuggestions[activeSuggestionIndex][0]);
+      if (activeSuggestionIndex < recentSearchOptions.length) {
+        selectRecentSearch(recentSearchOptions[activeSuggestionIndex]);
+      } else if (activeSuggestionIndex < recentSearchOptions.length + categorySuggestions.length) {
+        selectCategorySuggestion(
+          categorySuggestions[activeSuggestionIndex - recentSearchOptions.length][0],
+        );
       } else {
         selectProductSuggestion(
           searchSuggestions.products[
-            activeSuggestionIndex - categorySuggestions.length
+            activeSuggestionIndex - recentSearchOptions.length - categorySuggestions.length
           ],
         );
       }
@@ -502,10 +550,10 @@ const Navbar = () => {
   };
 
   const renderSearchSuggestions = (surface) => {
-    if (activeSearchSurface !== surface || suggestionQuery.length < 2)
+    if (activeSearchSurface !== surface || (suggestionQuery.length < 2 && recentSearchOptions.length === 0))
       return null;
     const hasSuggestions =
-      categorySuggestions.length > 0 || searchSuggestions.products.length > 0;
+      recentSearchOptions.length > 0 || categorySuggestions.length > 0 || searchSuggestions.products.length > 0;
 
     return (
       <div
@@ -514,8 +562,39 @@ const Navbar = () => {
         aria-label="پیشنهادهای جست‌وجو"
         className={`${surface === "desktop" ? "absolute left-0 right-0 top-[calc(100%+0.65rem)] z-[60]" : "relative mt-2"} max-h-80 overflow-y-auto rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-2 shadow-[0_20px_55px_-24px_rgba(37,39,34,0.35)]`}
       >
-        {categorySuggestions.length > 0 && (
+        {recentSearchOptions.length > 0 && (
           <div className="pb-2">
+            <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
+              <p className="text-[11px] font-semibold text-[var(--ui-muted)]">جست‌وجوهای اخیر</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setRecentSearches([]);
+                  try { window.localStorage.removeItem(RECENT_SEARCHES_KEY); } catch {}
+                }}
+                className="text-[10px] font-semibold text-[var(--ui-accent)] hover:underline"
+              >
+                پاک‌کردن
+              </button>
+            </div>
+            {recentSearchOptions.map((query, index) => (
+              <button
+                key={query}
+                type="button"
+                role="option"
+                aria-selected={activeSuggestionIndex === index}
+                onMouseEnter={() => setActiveSuggestionIndex(index)}
+                onClick={() => selectRecentSearch(query)}
+                className={`flex min-h-10 w-full items-center gap-2 rounded-xl px-3 py-2 text-right text-sm transition ${activeSuggestionIndex === index ? "bg-[var(--ui-hover)] text-[var(--ui-text)]" : "text-[var(--ui-muted)] hover:bg-[var(--ui-surface-raised)] hover:text-[var(--ui-text)]"}`}
+              >
+                <Search size={14} className="shrink-0 text-[var(--ui-muted)]" aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate">{query}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {categorySuggestions.length > 0 && (
+          <div className={recentSearchOptions.length ? "border-t border-border pt-2" : "pb-2"}>
             <p className="px-3 pb-1 pt-2 text-[11px] font-semibold text-[var(--ui-muted)]">
               دسته‌بندی‌های پیشنهادی
             </p>
@@ -524,8 +603,8 @@ const Navbar = () => {
                 key={value}
                 type="button"
                 role="option"
-                aria-selected={activeSuggestionIndex === index}
-                onMouseEnter={() => setActiveSuggestionIndex(index)}
+                aria-selected={activeSuggestionIndex === recentSearchOptions.length + index}
+                onMouseEnter={() => setActiveSuggestionIndex(recentSearchOptions.length + index)}
                 onClick={() => selectCategorySuggestion(value)}
                 className={`flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-right text-sm transition ${activeSuggestionIndex === index ? "bg-[var(--ui-hover)] text-[var(--ui-text)]" : "text-[var(--ui-muted)] hover:bg-[var(--ui-surface-raised)] hover:text-[var(--ui-text)]"}`}
               >
@@ -541,14 +620,14 @@ const Navbar = () => {
         {searchSuggestions.products.length > 0 && (
           <div
             className={
-              categorySuggestions.length ? "border-t border-border pt-2" : ""
+              categorySuggestions.length || recentSearchOptions.length ? "border-t border-border pt-2" : ""
             }
           >
             <p className="px-3 pb-1 pt-1 text-[11px] font-semibold text-[var(--ui-muted)]">
               محصولات
             </p>
             {searchSuggestions.products.map((product, index) => {
-              const optionIndex = categorySuggestions.length + index;
+              const optionIndex = recentSearchOptions.length + categorySuggestions.length + index;
               return (
                 <button
                   key={product._id}
@@ -733,6 +812,7 @@ const Navbar = () => {
       location.pathname === "/shop" ? location.search : "",
     );
     const query = filters.q.trim();
+    rememberSearch(query);
     if (query) params.set("q", query);
     else params.delete("q");
     params.delete("page");
@@ -741,6 +821,7 @@ const Navbar = () => {
 
   const applyFilters = (event) => {
     event.preventDefault();
+    rememberSearch(filters.q);
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, value]) => {
       const normalized = String(value).trim();
@@ -1200,7 +1281,7 @@ const Navbar = () => {
                     aria-controls="desktop-search-suggestions"
                     aria-expanded={
                       activeSearchSurface === "desktop" &&
-                      suggestionQuery.length >= 2
+                      (suggestionQuery.length >= 2 || recentSearchOptions.length > 0)
                     }
                     autoComplete="off"
                     placeholder="نام قطعه، برند یا مدل را جست‌وجو کنید..."
@@ -1667,7 +1748,7 @@ const Navbar = () => {
                   aria-controls="mobile-search-suggestions"
                   aria-expanded={
                     activeSearchSurface === "mobile" &&
-                    suggestionQuery.length >= 2
+                    (suggestionQuery.length >= 2 || recentSearchOptions.length > 0)
                   }
                   autoComplete="off"
                   placeholder="مثلاً پردازنده، کارت گرافیک، حافظه یا مانیتور..."
