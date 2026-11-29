@@ -24,6 +24,9 @@ import {
   X,
   ChevronDown,
   FolderTree,
+  Minus,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useUserStore } from "../stores/useUserStore";
@@ -75,7 +78,12 @@ const fieldClass =
 const Navbar = () => {
   const { user, logout } = useUserStore();
   const isAdmin = user?.role === "admin";
-  const { cart } = useCartStore();
+  const {
+    cart,
+    total: cartTotal,
+    removeFromCart,
+    updateQuantity,
+  } = useCartStore();
   const { items: savedProducts } = useWishlistStore();
   const { categories: dynamicCategories, fetchCategories } = useCategoryStore();
   const categories = useMemo(
@@ -180,6 +188,7 @@ const Navbar = () => {
   const mobileMenuScrollPositionRef = useRef(0);
   const [expandedCategories, setExpandedCategories] = useState({});
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [recentSearches, setRecentSearches] = useState([]);
   const [activeSearchSurface, setActiveSearchSurface] = useState(null);
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
@@ -195,6 +204,9 @@ const Navbar = () => {
     setMobileSearchOpen(false);
     setActiveSearchSurface(null);
   });
+  const cartDrawerDialogRef = useDialogAccessibility(cartDrawerOpen, () =>
+    setCartDrawerOpen(false),
+  );
   useEffect(() => {
     try {
       const stored = JSON.parse(window.localStorage.getItem(RECENT_SEARCHES_KEY) || "[]");
@@ -1115,23 +1127,37 @@ const Navbar = () => {
                 )}
               </Link>
 
-              <Link
-                to="/cart"
-                aria-label={
-                  cart.length > 0
-                    ? `سبد خرید، ${new Intl.NumberFormat("fa-IR").format(cart.length)} کالا`
-                    : "سبد خرید"
-                }
-                className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--ui-muted)] transition hover:bg-[var(--ui-surface-raised)] hover:text-[var(--ui-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] lg:order-1 lg:h-10 lg:w-auto lg:gap-2 lg:px-3"
-              >
-                <ShoppingCart size={18} aria-hidden="true" />
-                <span className="hidden lg:inline">سبد خرید</span>
-                {cart.length > 0 && (
-                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--ui-accent)] px-1.5 py-0.5 text-xs font-semibold text-[var(--ui-button-text)]">
-                    {new Intl.NumberFormat("fa-IR").format(cart.length)}
-                  </span>
-                )}
-              </Link>
+              {isAdminPage ? (
+                <Link
+                  to="/cart"
+                  aria-label="سبد خرید"
+                  className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--ui-muted)] transition hover:bg-[var(--ui-surface-raised)] hover:text-[var(--ui-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] lg:order-1 lg:h-10 lg:w-auto lg:gap-2 lg:px-3"
+                >
+                  <ShoppingCart size={18} aria-hidden="true" />
+                  <span className="hidden lg:inline">سبد خرید</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setCartDrawerOpen(true)}
+                  aria-expanded={cartDrawerOpen}
+                  aria-controls="store-cart-drawer"
+                  aria-label={
+                    cart.length > 0
+                      ? `سبد خرید، ${new Intl.NumberFormat("fa-IR").format(cart.length)} کالا`
+                      : "سبد خرید"
+                  }
+                  className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--ui-muted)] transition hover:bg-[var(--ui-surface-raised)] hover:text-[var(--ui-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] lg:order-1 lg:h-10 lg:w-auto lg:gap-2 lg:px-3"
+                >
+                  <ShoppingCart size={18} aria-hidden="true" />
+                  <span className="hidden lg:inline">سبد خرید</span>
+                  {cart.length > 0 && (
+                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--ui-accent)] px-1.5 py-0.5 text-xs font-semibold text-[var(--ui-button-text)]">
+                      {new Intl.NumberFormat("fa-IR").format(cart.length)}
+                    </span>
+                  )}
+                </button>
+              )}
 
               {accountMenuOpen && (
                 <div
@@ -1374,6 +1400,102 @@ const Navbar = () => {
           </div>
         </div>
       </header>
+
+      {cartDrawerOpen && !isAdminPage && (
+        <div dir="rtl" className="fixed inset-0 z-[110]">
+          <button
+            type="button"
+            aria-label="بستن سبد خرید"
+            onClick={() => setCartDrawerOpen(false)}
+            className="absolute inset-0 h-full w-full bg-black/60 backdrop-blur-sm"
+          />
+          <aside
+            ref={cartDrawerDialogRef}
+            id="store-cart-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="store-cart-drawer-title"
+            className="absolute inset-y-0 left-0 flex h-[100dvh] w-[min(94vw,28rem)] flex-col border-r border-[var(--ui-border)] bg-[var(--ui-canvas)] shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--ui-border)] px-5 py-4">
+              <div>
+                <h2 id="store-cart-drawer-title" className="text-lg font-bold text-[var(--ui-text)]">سبد خرید شما</h2>
+                <p className="mt-1 text-xs text-[var(--ui-muted)]">
+                  {new Intl.NumberFormat("fa-IR").format(cart.length)} قلم کالا
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCartDrawerOpen(false)}
+                aria-label="بستن سبد خرید"
+                data-dialog-initial-focus
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-muted)] hover:text-[var(--ui-text)]"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4">
+              {cart.length ? cart.map((item) => (
+                <article
+                  key={item.cartItemId || item._id + ":" + (item.selectedSize || "") + ":" + (item.selectedColor || "")}
+                  className="flex gap-3 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-3"
+                >
+                  <Link to={"/product/" + item._id} onClick={() => setCartDrawerOpen(false)} className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-[var(--ui-surface-raised)]">
+                    {item.image || item.images?.[0] ? (
+                      <img src={item.image || item.images?.[0]} alt="" loading="lazy" className="h-full w-full object-contain p-1" />
+                    ) : null}
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <Link to={"/product/" + item._id} onClick={() => setCartDrawerOpen(false)} className="line-clamp-2 text-sm font-semibold text-[var(--ui-text)] hover:text-[var(--ui-accent)]">
+                      {item.name}
+                    </Link>
+                    {(item.selectedSize || item.selectedColor) && (
+                      <p className="mt-1 truncate text-[10px] text-[var(--ui-muted)]">
+                        {[item.selectedSize, item.selectedColor].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
+                    <p className="mt-2 text-sm font-bold tabular-nums text-[var(--ui-text-strong)]">
+                      {formatPrice(getProductDiscountedPrice(item))}
+                    </p>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-canvas)] p-0.5">
+                        <button type="button" aria-label="کاهش تعداد" onClick={() => updateQuantity(item, Number(item.quantity || 1) - 1)} className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--ui-surface-raised)]">
+                          <Minus size={13} aria-hidden="true" />
+                        </button>
+                        <span className="min-w-6 text-center text-xs tabular-nums">{new Intl.NumberFormat("fa-IR").format(item.quantity || 1)}</span>
+                        <button type="button" aria-label="افزایش تعداد" onClick={() => updateQuantity(item, Number(item.quantity || 1) + 1)} className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--ui-surface-raised)]">
+                          <Plus size={13} aria-hidden="true" />
+                        </button>
+                      </div>
+                      <button type="button" onClick={() => removeFromCart(item)} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-[var(--ui-danger)] hover:bg-[var(--ui-danger-bg)]">
+                        <Trash2 size={13} aria-hidden="true" />
+                        حذف
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              )) : (
+                <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--ui-border-strong)] bg-[var(--ui-surface)] px-5 text-center">
+                  <ShoppingCart size={28} className="text-[var(--ui-muted)]" aria-hidden="true" />
+                  <h3 className="mt-3 text-sm font-bold text-[var(--ui-text)]">سبد خرید خالی است</h3>
+                  <p className="mt-1 text-xs leading-6 text-[var(--ui-muted)]">محصولات موردنیازتان را اضافه کنید تا اینجا نمایش داده شوند.</p>
+                  <button type="button" onClick={() => setCartDrawerOpen(false)} className="mt-4 min-h-10 rounded-xl bg-[var(--ui-accent)] px-4 text-xs font-bold text-[var(--ui-button-text)]">ادامه خرید</button>
+                </div>
+              )}
+            </div>
+            <div className="border-t border-[var(--ui-border)] bg-[var(--ui-surface)] px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <span className="text-sm text-[var(--ui-muted)]">مبلغ قابل پرداخت کالاها</span>
+                <strong className="text-base font-extrabold tabular-nums text-[var(--ui-text)]">{formatPrice(cartTotal)}</strong>
+              </div>
+              <Link to="/cart" onClick={() => setCartDrawerOpen(false)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--ui-accent)] px-4 py-3 text-sm font-bold text-[var(--ui-button-text)] transition hover:bg-[var(--ui-accent-hover)]">
+                مشاهده سبد و ادامه خرید
+                <ChevronLeft size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </aside>
+        </div>
+      )}
 
       {mobileMenuOpen && (
         <div id="store-menu-panel" dir="rtl" className="fixed inset-0 z-[90]">
