@@ -19,11 +19,11 @@ test("theme is initialized before hydration from storage or system preference", 
   const provider = await readSource("../src/components/ThemeProvider.jsx");
   assert.match(layout, /strategy="beforeInteractive"/);
   assert.match(layout, /THEME_INITIALIZATION_SCRIPT/);
-  assert.match(THEME_INITIALIZATION_SCRIPT, /localStorage\\.getItem/);
+  assert.match(THEME_INITIALIZATION_SCRIPT, /localStorage\.getItem/);
   assert.match(THEME_INITIALIZATION_SCRIPT, /prefers-color-scheme/);
-  assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\\.themePreference/);
-  assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\\.theme\\s*=\\s*resolved/);
-  assert.match(provider, /localStorage\\.setItem/);
+  assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\.themePreference/);
+  assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\.theme\s*=\s*resolved/);
+  assert.match(provider, /localStorage\.setItem/);
   assert.match(provider, /addEventListener\\("change"/);
   assert.match(provider, /removeEventListener\\("change"/);
   assert.match(provider, /theme-color/);
