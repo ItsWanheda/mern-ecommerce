@@ -373,3 +373,60 @@ test("PostgreSQL enforces catalog constraints and nullable creator relations", {
   assert.ok(detachedCoupon);
   assert.equal(detachedCoupon.createdById, null);
 });
+
+
+test("PostgreSQL reconciliation attempt claims are exclusive for the same stale order snapshot", { skip: !enabled }, async t => {
+  const [{ prisma, connectPostgres }, { createPrismaModel }, { getReconciliationAttemptGuard }] = await Promise.all([
+    import("../lib/prisma.js"),
+    import("../lib/prisma-model.js"),
+    import("../lib/payment-reconciliation.js"),
+  ]);
+  await connectPostgres();
+
+  const suffix = randomBytes(6).toString("hex");
+  let user;
+  let order;
+  t.after(async () => {
+    if (order?.id) await prisma.order.deleteMany({ where: { id: order.id } });
+    if (user?.id) await prisma.user.deleteMany({ where: { id: user.id } });
+    await prisma.$disconnect();
+  });
+
+  user = await prisma.user.create({
+    data: {
+      name: "Reconciliation concurrency fixture",
+      email: `reconcile-${suffix}@example.test`,
+      password: "test-only-not-authenticatable",
+    },
+  });
+  order = await prisma.order.create({
+    data: {
+      userId: user.id,
+      products: [],
+      totalAmount: 1000,
+      currency: "IRT",
+      paymentProvider: "zarinpal",
+      paymentStatus: "pending",
+      reconciliationAttempts: 0,
+    },
+  });
+
+  const Order = createPrismaModel("order");
+  const staleGuard = getReconciliationAttemptGuard({
+    _id: order.id,
+    paymentStatus: "pending",
+    reconciliationAttempts: 0,
+  });
+  const claimAttempt = () => Order.updateOne(staleGuard, {
+    $inc: { reconciliationAttempts: 1 },
+    $set: {
+      reconciliationLastAttemptAt: new Date(),
+      reconciliationNextAttemptAt: new Date(Date.now() + 60_000),
+    },
+  });
+
+  const results = await Promise.all([claimAttempt(), claimAttempt()]);
+  assert.equal(results.filter(result => result.modifiedCount === 1).length, 1);
+  const persisted = await prisma.order.findUnique({ where: { id: order.id } });
+  assert.equal(persisted.reconciliationAttempts, 1);
+});

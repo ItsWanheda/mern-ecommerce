@@ -1,5 +1,7 @@
 import "@/src/index.css";
 import "lenis/dist/lenis.css";
+import Script from "next/script";
+import { THEME_INITIALIZATION_SCRIPT } from "@/src/lib/theme.js";
 
 import { DEFAULT_SEO_DESCRIPTION, DEFAULT_SEO_TITLE, SITE_NAME, buildSiteStructuredData, safeJson } from "@/src/lib/seo-utils.js";
 import { getStorefrontSeoContext } from "@/lib/next-metadata.js";
@@ -36,7 +38,10 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#ffffff" />
+        <meta name="theme-color" content="#f5f7fa" />
+        <Script id="storefront-theme-initialization" strategy="beforeInteractive">
+          {THEME_INITIALIZATION_SCRIPT}
+        </Script>
         {siteStructuredData.map((schema, index) => (
           <script
             key={schema["@type"]}

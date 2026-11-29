@@ -1,32 +1,75 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-
+import { normalizeThemePreference, resolveTheme, THEME_INITIALIZATION_SCRIPT, THEME_STORAGE_KEY } from "../src/lib/theme.js";
 const readSource = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("storefront uses the committed hardware palette without a runtime theme toggle", async () => {
-  const css = await readSource("../src/index.css");
-  const layout = await readSource("../app/layout.jsx");
-
-  // Match the actual shared tokens on this branch. The storefront scope uses
-  // light native-control rendering while the shared/root token palette is dark.
-  assert.match(css, /--color-canvas:\s*8 8 8;/);
-  assert.match(css, /--color-surface:\s*17 17 17;/);
-  assert.match(css, /color-scheme:\s*dark;/);
-  assert.match(css, /Storefront visual system[\s\S]*?color-scheme:\s*light;/);
-  assert.doesNotMatch(css, /data-theme=["']dark|prefers-color-scheme:\s*dark/);
-  assert.doesNotMatch(layout, /computer-hardware-theme|themeInitialization|data-theme/);
-  assert.match(layout, /name="theme-color" content="#ffffff"/);
+test("storefront theme preference supports light, dark and system resolution", () => {
+  assert.deepEqual(["system", "light", "dark"].map(normalizeThemePreference), ["system", "light", "dark"]);
+  assert.equal(normalizeThemePreference("invalid"), "system");
+  assert.equal(resolveTheme("light", "dark"), "light");
+  assert.equal(resolveTheme("dark", "light"), "dark");
+  assert.equal(resolveTheme("system", "dark"), "dark");
+  assert.equal(resolveTheme("system", "light"), "light");
+  assert.equal(THEME_STORAGE_KEY, "computer-hardware-theme");
 });
 
-test("navbar no longer exposes or persists a dark-mode option", async () => {
+test("theme is initialized before hydration from storage or system preference", async () => {
+  const layout = await readSource("../app/layout.jsx");
+  const provider = await readSource("../src/components/ThemeProvider.jsx");
+  assert.match(layout, /strategy="beforeInteractive"/);
+  assert.match(layout, /THEME_INITIALIZATION_SCRIPT/);
+  assert.match(THEME_INITIALIZATION_SCRIPT, /localStorage\\.getItem/);
+  assert.match(THEME_INITIALIZATION_SCRIPT, /prefers-color-scheme/);
+  assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\\.themePreference/);
+  assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\\.theme\\s*=\\s*resolved/);
+  assert.match(provider, /localStorage\\.setItem/);
+  assert.match(provider, /addEventListener\\("change"/);
+  assert.match(provider, /removeEventListener\\("change"/);
+  assert.match(provider, /theme-color/);
+});
+
+test("semantic palette aliases are complete and scoped without conflicting global schemes", async () => {
+  const css = await readSource("../src/index.css");
+  assert.match(css, /html\\[data-theme="light"\\] \\.storefront-theme-root/);
+  assert.match(css, /html\\[data-theme="dark"\\] \\.storefront-theme-root/);
+  for (const token of ["--ui-hover", "--ui-strong-surface", "--ui-strong-hover", "--ui-inverse-text",
+    "--ui-success", "--ui-danger", "--ui-danger-bg", "--ui-warning", "--ui-disabled-bg",
+    "--ui-disabled-text", "--store-canvas", "--store-surface", "--store-ink", "--store-muted",
+    "--brand-primary", "--brand-hover", "--brand-muted", "--brand-soft"]) {
+    assert.ok(css.includes(token + ":"), "missing semantic variable " + token);
+  }
+  assert.doesNotMatch(css, /--ui-shadow-color:\\s*var\\(--ui-shadow-color\\)/);
+  assert.doesNotMatch(css, /html,\\s*body,\\s*#root,[\\s\\S]{0,160}color-scheme:\\s*dark/);
+  assert.match(css, /\\.admin-theme-boundary\\s*\\{\\s*color-scheme:\\s*dark;/);
+  assert.match(css, /prefers-reduced-motion:\\s*reduce/);
+});
+
+test("theme provider is applied to storefront/account shells but excluded from admin", async () => {
+  const storeShell = await readSource("../app/(store-info)/store-info-shell.jsx");
+  const accountShell = await readSource("../app/(account)/account-shell.jsx");
+  const adminShell = await readSource("../app/(admin)/admin-shell.jsx");
+  const switcher = await readSource("../src/components/ThemeSwitcher.jsx");
   const navbar = await readSource("../src/components/Navbar.jsx");
-  assert.doesNotMatch(navbar, /renderThemeToggle|computer-hardware-theme|Moon|Sun|data-theme/);
-  assert.match(navbar, /storefront-search-form/);
-  assert.match(navbar, /نام قطعه، برند یا مدل/);
-  assert.match(navbar, /lg:hidden/);
-  assert.match(navbar, /md:hidden/);
-  assert.ok(!navbar.includes('<span className="text-xs font-bold">جست‌وجو</span>'));
+  assert.match(storeShell, /themeable = true/);
+  assert.match(storeShell, /ThemeProvider/);
+  assert.match(storeShell, /storefront-theme-root/);
+  assert.match(accountShell, /ThemeProvider/);
+  assert.match(accountShell, /storefront-theme-root/);
+  assert.match(adminShell, /themeable=\\{false\\}/);
+  assert.match(switcher, /value: "system"/);
+  assert.match(switcher, /value: "light"/);
+  assert.match(switcher, /value: "dark"/);
+  assert.match(navbar, /ThemeSwitcher/);
+  assert.match(navbar, /!isAdminPage/);
+});
+
+test("browser theme-color reflects the resolved theme", async () => {
+  const layout = await readSource("../app/layout.jsx");
+  const provider = await readSource("../src/components/ThemeProvider.jsx");
+  assert.match(layout, /name="theme-color"/);
+  assert.match(provider, /#111318/);
+  assert.match(provider, /#f5f7fa/);
 });
 
 test("popular products use the admin-curated collection instead of purchase ranking", async () => {

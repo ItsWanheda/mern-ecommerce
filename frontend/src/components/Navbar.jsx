@@ -29,6 +29,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useUserStore } from "../stores/useUserStore";
 import { useCartStore } from "../stores/useCartStore";
 import { useWishlistStore } from "../stores/useWishlistStore";
+import ThemeSwitcher from "./ThemeSwitcher.jsx";
 import { useCategoryStore } from "../stores/useCategoryStore";
 
 const sortOptions = [
@@ -130,6 +131,7 @@ const Navbar = () => {
     fetchCategories();
   }, [fetchCategories]);
   const location = useLocation();
+  const isAdminPage = location.pathname.startsWith("/secret-dashboard");
   const navigate = useNavigate();
   useEffect(() => {
     const slug = location.pathname.startsWith("/category/")
@@ -993,6 +995,7 @@ const Navbar = () => {
               ref={accountMenuRef}
               className="relative z-50 hidden shrink-0 items-center gap-1 md:flex xl:col-start-3 xl:row-start-1 xl:justify-self-end xl:gap-2"
             >
+              {!isAdminPage && <ThemeSwitcher />}
               <button
                 type="button"
                 aria-label={
@@ -1460,6 +1463,14 @@ const Navbar = () => {
                     )}
                   </Link>
                 </div>
+                {!isAdminPage && (
+                  <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-3">
+                    <span className="shrink-0 text-xs font-semibold text-[var(--ui-text)]">ظاهر فروشگاه</span>
+                    <div className="min-w-0 flex-1">
+                      <ThemeSwitcher variant="mobile" />
+                    </div>
+                  </div>
+                )}
               </section>
 
               <section aria-labelledby="store-categories-heading">

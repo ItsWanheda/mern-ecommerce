@@ -14,7 +14,7 @@ import { calculateShippingFee, getShippingSettings } from "../lib/shipping.js";
 import { hasConfiguredInventory, hasKnownFiniteStock } from "../lib/inventory-stock.js";
 import { redis } from "../lib/redis.js";
 import { invalidateProductDerivedCaches } from "../lib/product-cache.js";
-import { getDueReconciliationFilter, getNextReconciliationDelayMs, PAYMENT_RECONCILIATION_BATCH_SIZE, PAYMENT_RECONCILIATION_LOCK_TTL_MS } from "../lib/payment-reconciliation.js";
+import { getDueReconciliationFilter, getNextReconciliationDelayMs, getReconciliationAttemptGuard, PAYMENT_RECONCILIATION_BATCH_SIZE, PAYMENT_RECONCILIATION_LOCK_TTL_MS } from "../lib/payment-reconciliation.js";
 import { getProductDiscountedPrice, normalizeProductDiscountPercent } from "../lib/product-pricing.js";
 
 import { isValidDatabaseId as isValidObjectId } from "../lib/prisma-model.js";
@@ -712,12 +712,7 @@ const markReconciliationAttempt = async (order) => {
   const nextAttemptNumber = Math.max(0, Number(order.reconciliationAttempts) || 0) + 1;
   const nextAttemptAt = new Date(now.getTime() + getNextReconciliationDelayMs(nextAttemptNumber));
   const result = await Order.updateOne(
-    {
-      _id: order._id,
-      paymentProvider: "zarinpal",
-      currency: "IRT",
-      paymentStatus: order.paymentStatus,
-    },
+    getReconciliationAttemptGuard(order),
     {
       $inc: { reconciliationAttempts: 1 },
       $set: {

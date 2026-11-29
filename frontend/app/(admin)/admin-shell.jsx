@@ -35,7 +35,7 @@ function AdminAccessGuard({ children }) {
 
 export default function AdminShell({ children }) {
   return (
-    <StoreInfoShell>
+    <StoreInfoShell themeable={false}>
       <AdminAccessGuard>{children}</AdminAccessGuard>
     </StoreInfoShell>
   );

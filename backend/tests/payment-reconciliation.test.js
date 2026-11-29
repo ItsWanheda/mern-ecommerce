@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   getDueReconciliationFilter,
   getNextReconciliationDelayMs,
+  getReconciliationAttemptGuard,
   PAYMENT_RECONCILIATION_BATCH_SIZE,
   PAYMENT_RECONCILIATION_LOCK_TTL_MS,
 } from "../lib/payment-reconciliation.js";
@@ -29,4 +30,21 @@ test("due filter selects legacy orders without retry metadata and retries whose 
   assert.deepEqual(due.$or[0], { reconciliationNextAttemptAt: { $exists: false } });
   assert.deepEqual(due.$or[1], { reconciliationNextAttemptAt: null });
   assert.deepEqual(due.$or[2], { reconciliationNextAttemptAt: { $lte: now } });
+});
+
+
+test("reconciliation claims compare the previously-read attempt count", () => {
+  const order = {
+    _id: "0123456789abcdef01234567",
+    paymentStatus: "pending",
+    reconciliationAttempts: 3,
+  };
+  assert.deepEqual(getReconciliationAttemptGuard(order), {
+    _id: order._id,
+    paymentProvider: "zarinpal",
+    currency: "IRT",
+    paymentStatus: "pending",
+    reconciliationAttempts: 3,
+  });
+  assert.equal(getReconciliationAttemptGuard({ ...order, reconciliationAttempts: null }).reconciliationAttempts, 0);
 });

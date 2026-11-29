@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, MemoryRouter, useLocation } from "react-router-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Toaster } from "react-hot-toast";
+import { ThemeProvider } from "@/src/components/ThemeProvider.jsx";
 
 import Navbar from "@/src/components/Navbar.jsx";
 import MobileBottomNavigation from "@/src/components/MobileBottomNavigation.jsx";
@@ -18,7 +19,7 @@ import { useWishlistStore } from "@/src/stores/useWishlistStore.js";
 import { isProtectedCustomerRoute } from "@/src/lib/next-route-paths.js";
 import { buildAuthPagePath } from "@/src/lib/auth-route-state.js";
 
-function StoreInfoChrome({ children }) {
+function StoreInfoChrome({ children, themeable = true }) {
   const location = useLocation();
   const router = useRouter();
   const { user, checkAuth, checkingAuth, authInitialized } = useUserStore();
@@ -59,8 +60,9 @@ function StoreInfoChrome({ children }) {
     return <LoadingSpinner />;
   }
 
-  return (
-    <div className={"min-h-screen overflow-x-hidden bg-[var(--ui-canvas)] text-[var(--ui-text)] " + (hideMobileBottomNavigation ? "" : "pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0")}>
+  const shell = (
+    <div className={themeable ? "storefront-theme-root" : "admin-theme-boundary"}>
+      <div className={"min-h-screen overflow-x-hidden bg-[var(--ui-canvas)] text-[var(--ui-text)] " + (hideMobileBottomNavigation ? "" : "pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0")}>
       <NextRouteSync mode="all" />
       <SmoothScroll />
       <div className="relative z-50 pt-20 sm:pt-32 md:pt-44 min-[1680px]:pt-32">
@@ -74,11 +76,13 @@ function StoreInfoChrome({ children }) {
       </div>
       <StoreFooter />
       <Toaster />
+      </div>
     </div>
   );
+  return themeable ? <ThemeProvider>{shell}</ThemeProvider> : shell;
 }
 
-export default function StoreInfoShell({ children }) {
+export default function StoreInfoShell({ children, themeable = true }) {
   const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
   const search = searchParams?.toString() || "";
@@ -95,14 +99,14 @@ export default function StoreInfoShell({ children }) {
   if (!mounted) {
     return (
       <MemoryRouter initialEntries={[initialLocation]}>
-        <StoreInfoChrome>{children}</StoreInfoChrome>
+        <StoreInfoChrome themeable={themeable}>{children}</StoreInfoChrome>
       </MemoryRouter>
     );
   }
 
   return (
     <BrowserRouter>
-      <StoreInfoChrome>{children}</StoreInfoChrome>
+      <StoreInfoChrome themeable={themeable}>{children}</StoreInfoChrome>
     </BrowserRouter>
   );
 }

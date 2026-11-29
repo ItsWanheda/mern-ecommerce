@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, useLocation } from "react-router-dom";
 import { useRouter } from "next/navigation";
 import { Toaster } from "react-hot-toast";
+import { ThemeProvider } from "@/src/components/ThemeProvider.jsx";
 
 import LoadingSpinner from "@/src/components/LoadingSpinner.jsx";
 import { completeInitialBoot, hasCompletedInitialBoot } from "@/src/lib/initial-boot.js";
@@ -50,12 +51,14 @@ function AccountRuntime({ children }) {
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[var(--ui-canvas)] text-[var(--ui-text)]">
+    <ThemeProvider>
+    <div className="storefront-theme-root min-h-screen overflow-x-hidden bg-[var(--ui-canvas)] text-[var(--ui-text)]">
       <NextRouteSync mode="all" />
       <SmoothScroll />
       {children}
       <Toaster />
     </div>
+    </ThemeProvider>
   );
 }
 

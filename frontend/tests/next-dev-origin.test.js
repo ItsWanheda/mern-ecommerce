@@ -1,14 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import nextConfig from "../next.config.js";
 
-test("Next.js development config allows the reported LAN host", () => {
-  assert.ok(nextConfig.allowedDevOrigins.includes("172.31.224.1"));
-  assert.ok(nextConfig.allowedDevOrigins.every((origin) => !/^https?:\/\//i.test(origin)));
-  assert.equal(typeof nextConfig.rewrites, "function");
+test("Next.js development origins use only the explicit environment allowlist", async () => {
+  const previous = process.env.NEXT_ALLOWED_DEV_ORIGINS;
+  try {
+    process.env.NEXT_ALLOWED_DEV_ORIGINS = "devbox.local, lan-host.local,devbox.local";
+    const { default: config } = await import("../next.config.js?dev-origin-test");
+    assert.deepEqual(config.allowedDevOrigins, ["devbox.local", "lan-host.local"]);
+    assert.ok(config.allowedDevOrigins.every((origin) => !/^https?:\\/\\//i.test(origin)));
+    assert.equal(typeof config.rewrites, "function");
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_ALLOWED_DEV_ORIGINS;
+    else process.env.NEXT_ALLOWED_DEV_ORIGINS = previous;
+  }
 });
 
+test("Next.js development origin allowlist defaults to empty", async () => {
+  const previous = process.env.NEXT_ALLOWED_DEV_ORIGINS;
+  try {
+    delete process.env.NEXT_ALLOWED_DEV_ORIGINS;
+    const { default: config } = await import("../next.config.js?dev-origin-empty-test");
+    assert.deepEqual(config.allowedDevOrigins, []);
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_ALLOWED_DEV_ORIGINS;
+    else process.env.NEXT_ALLOWED_DEV_ORIGINS = previous;
+  }
+});
 
-test("Next.js proxy buffering limit is explicitly aligned for product image requests", () => {
-  assert.equal(nextConfig.experimental?.proxyClientMaxBodySize, "18mb");
+test("Next.js proxy buffering limit is aligned for product image requests", async () => {
+  const { default: config } = await import("../next.config.js?dev-origin-body-limit-test");
+  assert.equal(config.experimental?.proxyClientMaxBodySize, "18mb");
 });

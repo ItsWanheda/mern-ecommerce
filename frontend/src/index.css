@@ -1,91 +1,139 @@
-/* Shared brand colors */
+/* Base palette remains stable for shared/admin surfaces.
+   Customer-facing theme variants are scoped to .storefront-theme-root. */
 :root {
   --brand-blue: 37 99 235;
   --brand-blue-hover: 29 78 216;
   --brand-blue-dark: 79 131 241;
   --brand-blue-dark-hover: 107 151 245;
-}
-
-/* Light theme */
-:root,
-[data-theme="light"] {
-  color-scheme: light;
-
   --color-canvas: 245 247 250;
   --color-surface: 255 255 255;
   --color-surface-raised: 248 250 252;
   --color-surface-muted: 241 245 249;
-
   --color-ink: 51 65 85;
   --color-ink-strong: 17 24 39;
   --color-muted: 100 116 139;
   --color-muted-soft: 148 163 184;
-
   --color-border: 226 232 240;
   --color-border-strong: 203 213 225;
-
   --color-brand: 37 99 235;
   --color-brand-hover: 29 78 216;
   --color-brand-soft: 239 246 255;
   --color-on-brand: 255 255 255;
-
-  --ui-chart-grid: #E5EAF0;
-  --ui-overlay: rgb(15 23 42 / 0.45);
-  --ui-shadow-color: rgb(15 23 42 / 0.08);
+  --color-strong-surface: 17 24 39;
+  --color-strong-hover: 31 41 55;
+  --color-inverse-text: 255 255 255;
+  --color-success: 22 101 52;
+  --color-danger: 220 38 38;
+  --color-danger-bg: 254 226 226;
+  --color-warning: 180 83 9;
+  --color-disabled-bg: 241 245 249;
+  --color-disabled-text: 148 163 184;
+  --color-chart-grid: 229 234 240;
+  --color-overlay: 15 23 42 / 0.45;
+  --color-shadow: 15 23 42 / 0.08;
 }
 
-/* Dark theme */
-[data-theme="dark"] {
-  color-scheme: dark;
-
-  --color-canvas: 17 19 24;
-  --color-surface: 25 29 37;
-  --color-surface-raised: 34 40 51;
-  --color-surface-muted: 41 47 58;
-
-  --color-ink: 203 213 225;
-  --color-ink-strong: 241 245 249;
-  --color-muted: 161 170 184;
-  --color-muted-soft: 132 144 161;
-
-  --color-border: 48 54 66;
-  --color-border-strong: 65 75 91;
-
-  --color-brand: 79 131 241;
-  --color-brand-hover: 107 151 245;
-  --color-brand-soft: 32 45 70;
-  --color-on-brand: 255 255 255;
-
-  --ui-chart-grid: #303642;
-  --ui-overlay: rgb(0 0 0 / 0.68);
-  --ui-shadow-color: rgb(0 0 0 / 0.28);
-}
-
-/* Semantic variables shared by both themes */
 :root,
-[data-theme="light"],
-[data-theme="dark"] {
+.storefront-theme-root {
   --ui-canvas: rgb(var(--color-canvas));
   --ui-surface: rgb(var(--color-surface));
   --ui-surface-raised: rgb(var(--color-surface-raised));
   --ui-surface-muted: rgb(var(--color-surface-muted));
   --ui-input-bg: var(--ui-surface);
-
   --ui-text: rgb(var(--color-ink));
   --ui-text-strong: rgb(var(--color-ink-strong));
   --ui-muted: rgb(var(--color-muted));
-
+  --ui-muted-soft: rgb(var(--color-muted-soft));
   --ui-border: rgb(var(--color-border));
   --ui-border-strong: rgb(var(--color-border-strong));
-
   --ui-accent: rgb(var(--color-brand));
   --ui-accent-hover: rgb(var(--color-brand-hover));
   --ui-accent-soft: rgb(var(--color-brand-soft));
   --ui-focus: var(--ui-accent);
-
   --ui-button-text: rgb(var(--color-on-brand));
+  --ui-hover: var(--ui-surface-raised);
+  --ui-strong-surface: rgb(var(--color-strong-surface));
+  --ui-strong-hover: rgb(var(--color-strong-hover));
+  --ui-inverse-text: rgb(var(--color-inverse-text));
+  --ui-success: rgb(var(--color-success));
+  --ui-danger: rgb(var(--color-danger));
+  --ui-danger-bg: rgb(var(--color-danger-bg));
+  --ui-warning: rgb(var(--color-warning));
+  --ui-disabled-bg: rgb(var(--color-disabled-bg));
+  --ui-disabled-text: rgb(var(--color-disabled-text));
+  --ui-chart-grid: rgb(var(--color-chart-grid));
   --ui-chart-axis: var(--ui-muted);
-  --ui-shadow-color: var(--ui-shadow-color);
+  --ui-overlay: rgb(var(--color-overlay));
+  --ui-shadow-color: rgb(var(--color-shadow));
+  --store-canvas: var(--ui-canvas);
+  --store-surface: var(--ui-surface);
+  --store-ink: var(--ui-text);
+  --store-muted: var(--ui-muted);
+  --brand-primary: var(--ui-accent);
+  --brand-hover: var(--ui-accent-hover);
+  --brand-muted: var(--ui-muted);
+  --brand-soft: var(--ui-accent-soft);
+}
+
+/* Customer-facing themes are scoped to storefront/account shells only. */
+html[data-theme="light"] .storefront-theme-root {
+  color-scheme: light;
+  --color-canvas: 245 247 250;
+  --color-surface: 255 255 255;
+  --color-surface-raised: 248 250 252;
+  --color-surface-muted: 241 245 249;
+  --color-ink: 51 65 85;
+  --color-ink-strong: 17 24 39;
+  --color-muted: 100 116 139;
+  --color-muted-soft: 148 163 184;
+  --color-border: 226 232 240;
+  --color-border-strong: 203 213 225;
+  --color-brand: 37 99 235;
+  --color-brand-hover: 29 78 216;
+  --color-brand-soft: 239 246 255;
+  --color-on-brand: 255 255 255;
+  --color-strong-surface: 17 24 39;
+  --color-strong-hover: 31 41 55;
+  --color-inverse-text: 255 255 255;
+  --color-success: 22 101 52;
+  --color-danger: 220 38 38;
+  --color-danger-bg: 254 226 226;
+  --color-warning: 180 83 9;
+  --color-disabled-bg: 241 245 249;
+  --color-disabled-text: 148 163 184;
+  --color-chart-grid: 229 234 240;
+  --color-overlay: 15 23 42 / 0.45;
+  --color-shadow: 15 23 42 / 0.08;
+}
+
+html[data-theme="dark"] .storefront-theme-root {
+  color-scheme: dark;
+  --color-canvas: 17 19 24;
+  --color-surface: 25 29 37;
+  --color-surface-raised: 34 40 51;
+  --color-surface-muted: 41 47 58;
+  --color-ink: 203 213 225;
+  --color-ink-strong: 241 245 249;
+  --color-muted: 161 170 184;
+  --color-muted-soft: 132 144 161;
+  --color-border: 48 54 66;
+  --color-border-strong: 65 75 91;
+  --color-brand: 79 131 241;
+  --color-brand-hover: 107 151 245;
+  --color-brand-soft: 32 45 70;
+  --color-on-brand: 255 255 255;
+  --color-strong-surface: 241 245 249;
+  --color-strong-hover: 255 255 255;
+  --color-inverse-text: 17 19 24;
+  --color-success: 74 222 128;
+  --color-danger: 248 113 113;
+  --color-danger-bg: 127 29 29 / 0.28;
+  --color-warning: 251 191 36;
+  --color-disabled-bg: 41 47 58;
+  --color-disabled-text: 132 144 161;
+  --color-chart-grid: 48 54 66;
+  --color-overlay: 0 0 0 / 0.68;
+  --color-shadow: 0 0 0 / 0.28;
 }
 
 @tailwind base;
@@ -164,7 +212,7 @@
   /* Selection */
   ::selection {
     background: var(--ui-accent);
-    color: var(--ui-inverse-text);
+    color: var(--ui-button-text);
   }
 
   /* Scrollbars */
@@ -416,14 +464,9 @@
 }
 
 
-/* There is one storefront palette: C-option white, charcoal and sage. */
-html,
-body,
-#root,
-input,
-textarea,
-select,
-button {
+/* Preserve the administrator's original native-control scheme.
+   Storefront controls inherit the selected light/dark theme instead. */
+.admin-theme-boundary {
   color-scheme: dark;
 }
 
@@ -554,9 +597,12 @@ input[type="search"]::-webkit-search-decoration {
    These rules intentionally scope to customer-facing surfaces; the admin
    workspace keeps its existing structure and component styling.
    ------------------------------------------------------------------------- */
-:root {
+.storefront-theme-root {
+  min-height: 100vh;
+  width: 100%;
+  color: var(--ui-text);
+  background-color: var(--ui-canvas);
   --store-content-width: 90rem;
-  color-scheme: light;
   --store-radius-card: 1rem;
   --store-radius-panel: 1.25rem;
   --store-section-gap: clamp(1.75rem, 3.5vw, 2.75rem);
@@ -854,12 +900,11 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 /* ==========================================
-   CATEGORY FILTERS — DARK THEME CONTRAST
+   CATEGORY FILTERS — THEME-AWARE CONTRAST
    ========================================== */
 
 .category-filter-controls {
   color: var(--ui-text);
-  color-scheme: dark;
 }
 
 /* Main headings and labels */
@@ -911,4 +956,15 @@ input[type="search"]::-webkit-search-decoration {
 
 .category-filter-clear:disabled {
   color: var(--ui-muted) !important;
+}
+
+/* Theme changes animate after a user selection, not during initial paint. */
+html[data-theme-transition="true"] .storefront-theme-root :where(*) {
+  transition-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-transition="true"] .storefront-theme-root :where(*) {
+    transition-duration: 0.01ms !important;
+  }
 }

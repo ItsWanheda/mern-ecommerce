@@ -21,3 +21,14 @@ export const getDueReconciliationFilter = (now = new Date()) => ({
     { reconciliationNextAttemptAt: { $lte: now } },
   ],
 });
+
+
+/* Compare-and-swap guard: a second worker with the same stale snapshot cannot
+   claim the same reconciliation attempt after the first worker increments it. */
+export const getReconciliationAttemptGuard = (order) => ({
+  _id: order?._id,
+  paymentProvider: "zarinpal",
+  currency: "IRT",
+  paymentStatus: order?.paymentStatus,
+  reconciliationAttempts: Math.max(0, Number(order?.reconciliationAttempts) || 0),
+});
