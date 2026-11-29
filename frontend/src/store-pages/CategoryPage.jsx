@@ -39,8 +39,10 @@ import { resolveCategoryAttributeDefinitions } from "../lib/category-attributes.
 
 const sortOptions = [
   ["newest", "جدیدترین"],
+  ["oldest", "قدیمی‌ترین"],
   ["priceAsc", "ارزان‌ترین"],
   ["priceDesc", "گران‌ترین"],
+  ["discount", "بیشترین تخفیف"],
   ["nameAsc", "نام محصول (الف تا ی)"],
 ];
 
@@ -88,7 +90,7 @@ const filtersFromParams = (params) => {
   filters.maxPrice = params.get("maxPrice") || "";
   filters.inStock = params.get("inStock") === "1";
   const sort = params.get("sort");
-  if (["newest", "oldest", "priceAsc", "priceDesc", "nameAsc"].includes(sort))
+  if (["newest", "oldest", "priceAsc", "priceDesc", "discount", "nameAsc"].includes(sort))
     filters.sort = sort;
   try {
     const attributes = JSON.parse(params.get("attributes") || "{}");
@@ -676,7 +678,7 @@ const CategoryPage = ({ slug: routeSlug, initialData = null }) => {
                 ویژگی‌هایی که مدیر برای این دسته قابل فیلتر کرده است
               </span>
             </summary>
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-5">
               {categoryAttributeDefinitions.map((attribute) => {
                 const selected = selectedAttributes[attribute.key];
                 const label =
@@ -1242,7 +1244,7 @@ const CategoryPage = ({ slug: routeSlug, initialData = null }) => {
             role="status"
             aria-label="در حال دریافت محصولات"
             aria-busy="true"
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5"
           >
             {Array.from({ length: 8 }).map((_, index) => (
               <div
@@ -1259,7 +1261,7 @@ const CategoryPage = ({ slug: routeSlug, initialData = null }) => {
           </div>
         ) : filteredProducts.length > 0 ? (
           <motion.div
-            className="grid grid-cols-2 justify-items-stretch gap-3 sm:gap-4 xl:grid-cols-4"
+            className="grid grid-cols-2 justify-items-stretch gap-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
