@@ -58,6 +58,7 @@ const ProductDetailsPage = ({
   const imageViewerCloseRef = useRef(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [recentlyViewed, setRecentlyViewed] = useState([]);
+  const [comparisonOpen, setComparisonOpen] = useState(false);
   const { addToCart } = useCartStore();
   const { isSaved, toggleSaved } = useWishlistStore();
   const user = useUserStore((state) => state.user);
@@ -106,6 +107,51 @@ const ProductDetailsPage = ({
     ],
     [productAttributeRows, product?.customSpecifications],
   );
+  const comparisonProducts = useMemo(() => {
+    if (!product?._id) return [];
+    const others = relatedProducts.filter(
+      (item) => item?._id && String(item._id) !== String(product._id),
+    );
+    return [product, ...others].slice(0, 3);
+  }, [product, relatedProducts]);
+
+  const comparisonSpecificationRows = useMemo(() => {
+    const rowsByKey = new Map();
+    comparisonProducts.forEach((candidate, productIndex) => {
+      const customRows = (
+        Array.isArray(candidate.customSpecifications) ? candidate.customSpecifications : []
+      )
+        .filter((item) =>
+          item &&
+          typeof item.name === "string" && item.name.trim() &&
+          typeof item.value === "string" && item.value.trim()
+        )
+        .map((item) => ({
+          key: "custom:" + item.name.trim().toLocaleLowerCase("fa"),
+          label: item.name.trim(),
+          value: item.value.trim(),
+          unit: "",
+        }));
+      const entries = [
+        ...getProductAttributeRows(candidate, productCategories),
+        ...customRows,
+      ];
+      entries.forEach((entry) => {
+        const rowKey = entry.key || entry.label;
+        if (!rowsByKey.has(rowKey)) {
+          rowsByKey.set(rowKey, {
+            key: rowKey,
+            label: entry.label,
+            unit: entry.unit || "",
+            values: {},
+          });
+        }
+        rowsByKey.get(rowKey).values[String(candidate._id || productIndex)] = entry.value;
+      });
+    });
+    return [...rowsByKey.values()];
+  }, [comparisonProducts, productCategories]);
+
   const [reviews, setReviews] = useState([]);
   const [reviewSummary, setReviewSummary] = useState({
     average: 0,
@@ -1010,9 +1056,22 @@ const ProductDetailsPage = ({
                   <h3 className="text-lg font-semibold sm:text-xl">
                     مشخصات فنی کامل محصول
                   </h3>
-                  <span className="text-xs text-[var(--ui-muted)]">
-                    ویژگی‌های دسته‌بندی و اطلاعات تکمیلی
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-[var(--ui-muted)]">
+                      ویژگی‌های دسته‌بندی و اطلاعات تکمیلی
+                    </span>
+                    {comparisonProducts.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setComparisonOpen((open) => !open)}
+                        aria-expanded={comparisonOpen}
+                        aria-controls="product-specification-comparison"
+                        className="inline-flex min-h-9 items-center rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ui-accent)] transition hover:border-[var(--ui-accent)] hover:bg-[var(--ui-accent-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)]"
+                      >
+                        {comparisonOpen ? "بستن مقایسه" : "مقایسه با محصولات مشابه"}
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <dl className="mt-4 grid min-w-0 grid-cols-1 gap-2 sm:mt-5 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
                   {displayedSpecificationRows.map((attribute) => (
@@ -1034,6 +1093,50 @@ const ProductDetailsPage = ({
                     </div>
                   ))}
                 </dl>
+                {comparisonOpen && comparisonProducts.length > 1 && (
+                  <div id="product-specification-comparison" className="mt-5 overflow-hidden rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)]">
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[680px] border-collapse text-right text-xs sm:text-sm">
+                        <thead>
+                          <tr className="bg-[var(--ui-surface-raised)]">
+                            <th scope="col" className="sticky right-0 min-w-32 border-b border-[var(--ui-border)] px-3 py-3 text-[var(--ui-muted)]">مشخصه</th>
+                            {comparisonProducts.map((candidate) => (
+                              <th scope="col" key={candidate._id} className="min-w-52 border-b border-[var(--ui-border)] px-3 py-3">
+                                <Link to={"/product/" + candidate._id} className="line-clamp-2 font-semibold text-[var(--ui-text)] hover:text-[var(--ui-accent)]">
+                                  {candidate.name}
+                                </Link>
+                                <span className="mt-1 block font-bold tabular-nums text-[var(--ui-accent)]">
+                                  {formatPrice(getProductDiscountedPrice(candidate))}
+                                </span>
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr className="border-b border-[var(--ui-border)]">
+                            <th scope="row" className="sticky right-0 bg-[var(--ui-surface)] px-3 py-3 font-semibold text-[var(--ui-muted)]">وضعیت موجودی</th>
+                            {comparisonProducts.map((candidate) => (
+                              <td key={candidate._id} className="px-3 py-3 text-[var(--ui-text)]">
+                                {isOutOfStock(candidate) ? "ناموجود" : "قابل سفارش"}
+                              </td>
+                            ))}
+                          </tr>
+                          {comparisonSpecificationRows.map((row) => (
+                            <tr key={row.key} className="border-b border-[var(--ui-border)] last:border-b-0">
+                              <th scope="row" className="sticky right-0 bg-[var(--ui-surface)] px-3 py-3 font-semibold text-[var(--ui-muted)]">{row.label}</th>
+                              {comparisonProducts.map((candidate) => (
+                                <td key={candidate._id} className="px-3 py-3 leading-6 text-[var(--ui-text)]">
+                                  {row.values[String(candidate._id)] ?? "—"}
+                                  {row.unit && row.values[String(candidate._id)] != null ? " " + row.unit : ""}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -1242,7 +1345,7 @@ const ProductDetailsPage = ({
                     </Link>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
                   {relatedProducts.map((item) => (
                     <ProductCard key={item._id} product={item} />
                   ))}
@@ -1263,7 +1366,7 @@ const ProductDetailsPage = ({
                 <h2 className="mb-5 text-xl font-bold sm:text-2xl">
                   بازدیدهای اخیر شما
                 </h2>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
                   {recentlyViewed
                     .filter(
                       (item) =>
