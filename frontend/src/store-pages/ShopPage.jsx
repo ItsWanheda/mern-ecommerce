@@ -14,6 +14,7 @@ const sortLabels = {
   oldest: "قدیمی‌ترین",
   priceAsc: "ارزان‌ترین",
   priceDesc: "گران‌ترین",
+  discount: "بیشترین تخفیف",
   nameAsc: "نام محصول (الف تا ی)",
 };
 
@@ -228,7 +229,7 @@ const ShopPage = ({ initialData = null }) => {
 
         {loading ? (
           <div
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5"
             role="status"
             aria-label="در حال دریافت محصولات"
             aria-busy="true"
@@ -241,7 +242,7 @@ const ShopPage = ({ initialData = null }) => {
             ))}
           </div>
         ) : products.length ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {products.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}
