@@ -21,6 +21,7 @@ test("theme is initialized before hydration from storage or system preference", 
   assert.match(layout, /THEME_INITIALIZATION_SCRIPT/);
   assert.match(THEME_INITIALIZATION_SCRIPT, /localStorage\.getItem/);
   assert.match(THEME_INITIALIZATION_SCRIPT, /prefers-color-scheme/);
+  assert.match(THEME_INITIALIZATION_SCRIPT, /#0f1115/);
   assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\.themePreference/);
   assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\.theme\s*=\s*resolved/);
   assert.match(provider, /localStorage\.setItem/);
@@ -43,10 +44,12 @@ test("semantic palette aliases are complete and scoped without conflicting globa
   assert.doesNotMatch(css, /html,\s*body,\s*#root,[\s\S]{0,160}color-scheme:\s*dark/);
   assert.match(css, /\.admin-theme-boundary\s*\{\s*color-scheme:\s*dark;/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(css, /--color-canvas:\s*8 9 11/);
+  assert.match(css, /--color-canvas:\s*15 17 21/);
   assert.match(css, /--color-brand:\s*168 85 247/);
-  assert.match(css, /storefrontVioletAmbient/);
-  assert.match(css, /rgba\(168, 85, 247/);
+  assert.match(css, /--color-brand-secondary:\s*232 121 249/);
+  assert.match(css, /--color-brand-tertiary:\s*124 58 237/);
+  assert.doesNotMatch(css, /storefrontVioletAmbient|animation:\s*storefrontVioletAmbient/);
+  assert.match(css, /rgb\(var\(--color-brand-tertiary\)\s*\/\s*0\.12\)/);
 });
 
 test("theme provider is applied to storefront/account shells but excluded from admin", async () => {
@@ -72,7 +75,7 @@ test("browser theme-color reflects the resolved theme", async () => {
   const layout = await readSource("../app/layout.jsx");
   const provider = await readSource("../src/components/ThemeProvider.jsx");
   assert.match(layout, /name="theme-color"/);
-  assert.match(provider, /#08090b/);
+  assert.match(provider, /#0f1115/);
   assert.match(provider, /#f5f7fa/);
 });
 
@@ -107,4 +110,21 @@ test("compact footer retains core navigation, trust seal and newsletter function
   assert.match(footer, /newsletter-unsubscribe/);
   assert.doesNotMatch(footer, /فضای نشانی فروشگاه آماده است/);
   assert.doesNotMatch(footer, /ShieldCheck|Truck/);
+});
+
+test("homepage keeps categories swipeable while product sections remain vertical responsive grids", async () => {
+  const home = await readSource("../src/store-pages/HomePage.jsx");
+  const css = await readSource("../src/index.css");
+
+  assert.match(home, /SectionHeading title="دسته‌بندی‌ها" href="\/categories"/);
+  assert.match(home, /storefront-category-strip flex snap-x snap-mandatory/);
+  assert.match(home, /overflow-x-auto overscroll-x-contain/);
+  assert.match(home, /categories\.map\(\(category\) => \(/);
+  assert.match(home, /storefront-product-grid grid grid-cols-2/);
+  assert.match(home, /campaignProducts\.slice\(0, 8\)/);
+  assert.match(home, /featuredProducts\.slice\(0, 8\)/);
+  assert.match(home, /newestProducts\.slice\(0, 8\)/);
+  assert.equal((home.match(/<SectionHeading title=/g) || []).length, 5);
+  assert.match(css, /\.storefront-category-strip\s*\{/);
+  assert.match(css, /overscroll-behavior-inline:\s*contain/);
 });
