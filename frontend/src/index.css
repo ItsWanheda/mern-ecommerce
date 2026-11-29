@@ -112,32 +112,32 @@ html[data-theme="light"] .storefront-theme-root {
 
 html[data-theme="dark"] .storefront-theme-root {
   color-scheme: dark;
-  --color-canvas: 15 17 21;
-  --color-surface: 23 26 32;
-  --color-surface-raised: 32 36 44;
-  --color-surface-muted: 40 45 54;
-  --color-ink: 219 223 230;
-  --color-ink-strong: 248 249 251;
-  --color-muted: 157 164 174;
-  --color-muted-soft: 122 130 142;
-  --color-border: 47 53 63;
-  --color-border-strong: 65 73 85;
+  --color-canvas: 16 17 20;
+  --color-surface: 25 27 32;
+  --color-surface-raised: 34 37 44;
+  --color-surface-muted: 41 45 53;
+  --color-ink: 161 161 170;
+  --color-ink-strong: 245 245 247;
+  --color-muted: 161 161 170;
+  --color-muted-soft: 129 132 141;
+  --color-border: 48 52 61;
+  --color-border-strong: 64 69 79;
   --color-brand: 168 85 247;
   --color-brand-hover: 192 132 252;
   --color-brand-secondary: 232 121 249;
   --color-brand-tertiary: 124 58 237;
   --color-brand-soft: 168 85 247 / 0.14;
   --color-on-brand: 255 255 255;
-  --color-strong-surface: 246 247 250;
+  --color-strong-surface: 245 245 247;
   --color-strong-hover: 255 255 255;
-  --color-inverse-text: 8 9 11;
+  --color-inverse-text: 16 17 20;
   --color-success: 74 222 128;
   --color-danger: 248 113 113;
   --color-danger-bg: 127 29 29 / 0.28;
   --color-warning: 251 191 36;
-  --color-disabled-bg: 32 36 44;
-  --color-disabled-text: 128 135 148;
-  --color-chart-grid: 39 43 52;
+  --color-disabled-bg: 34 37 44;
+  --color-disabled-text: 129 132 141;
+  --color-chart-grid: 48 52 61;
   --color-overlay: 0 0 0 / 0.72;
   --color-shadow: 0 0 0 / 0.38;
 }
