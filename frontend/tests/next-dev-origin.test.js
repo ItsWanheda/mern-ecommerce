@@ -7,7 +7,7 @@ test("Next.js development origins use only the explicit environment allowlist", 
     process.env.NEXT_ALLOWED_DEV_ORIGINS = "devbox.local, lan-host.local,devbox.local";
     const { default: config } = await import("../next.config.js?dev-origin-test");
     assert.deepEqual(config.allowedDevOrigins, ["devbox.local", "lan-host.local"]);
-    assert.ok(config.allowedDevOrigins.every((origin) => !/^https?:\\/\\//i.test(origin)));
+    assert.ok(config.allowedDevOrigins.every((origin) => !origin.startsWith("http://") && !origin.startsWith("https://")));
     assert.equal(typeof config.rewrites, "function");
   } finally {
     if (previous === undefined) delete process.env.NEXT_ALLOWED_DEV_ORIGINS;

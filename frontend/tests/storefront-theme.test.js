@@ -24,25 +24,25 @@ test("theme is initialized before hydration from storage or system preference", 
   assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\.themePreference/);
   assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\.theme\s*=\s*resolved/);
   assert.match(provider, /localStorage\.setItem/);
-  assert.match(provider, /addEventListener\\("change"/);
-  assert.match(provider, /removeEventListener\\("change"/);
+  assert.match(provider, /addEventListener\("change"/);
+  assert.match(provider, /removeEventListener\("change"/);
   assert.match(provider, /theme-color/);
 });
 
 test("semantic palette aliases are complete and scoped without conflicting global schemes", async () => {
   const css = await readSource("../src/index.css");
-  assert.match(css, /html\\[data-theme="light"\\] \\.storefront-theme-root/);
-  assert.match(css, /html\\[data-theme="dark"\\] \\.storefront-theme-root/);
+  assert.match(css, /html\[data-theme="light"\] \.storefront-theme-root/);
+  assert.match(css, /html\[data-theme="dark"\] \.storefront-theme-root/);
   for (const token of ["--ui-hover", "--ui-strong-surface", "--ui-strong-hover", "--ui-inverse-text",
     "--ui-success", "--ui-danger", "--ui-danger-bg", "--ui-warning", "--ui-disabled-bg",
     "--ui-disabled-text", "--store-canvas", "--store-surface", "--store-ink", "--store-muted",
     "--brand-primary", "--brand-hover", "--brand-muted", "--brand-soft"]) {
     assert.ok(css.includes(token + ":"), "missing semantic variable " + token);
   }
-  assert.doesNotMatch(css, /--ui-shadow-color:\\s*var\\(--ui-shadow-color\\)/);
-  assert.doesNotMatch(css, /html,\\s*body,\\s*#root,[\\s\\S]{0,160}color-scheme:\\s*dark/);
-  assert.match(css, /\\.admin-theme-boundary\\s*\\{\\s*color-scheme:\\s*dark;/);
-  assert.match(css, /prefers-reduced-motion:\\s*reduce/);
+  assert.doesNotMatch(css, /--ui-shadow-color:\s*var\(--ui-shadow-color\)/);
+  assert.doesNotMatch(css, /html,\s*body,\s*#root,[\s\S]{0,160}color-scheme:\s*dark/);
+  assert.match(css, /\.admin-theme-boundary\s*\{\s*color-scheme:\s*dark;/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
 test("theme provider is applied to storefront/account shells but excluded from admin", async () => {
@@ -56,7 +56,7 @@ test("theme provider is applied to storefront/account shells but excluded from a
   assert.match(storeShell, /storefront-theme-root/);
   assert.match(accountShell, /ThemeProvider/);
   assert.match(accountShell, /storefront-theme-root/);
-  assert.match(adminShell, /themeable=\\{false\\}/);
+  assert.match(adminShell, /themeable=\{false\}/);
   assert.match(switcher, /value: "system"/);
   assert.match(switcher, /value: "light"/);
   assert.match(switcher, /value: "dark"/);
