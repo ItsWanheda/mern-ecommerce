@@ -37,6 +37,7 @@ import { useCategoryStore } from "../stores/useCategoryStore";
 
 const sortOptions = [
   ["newest", "جدیدترین"],
+  ["popular", "محبوب‌ترین‌ها"],
   ["oldest", "قدیمی‌ترین"],
   ["priceAsc", "ارزان‌ترین"],
   ["priceDesc", "گران‌ترین"],
