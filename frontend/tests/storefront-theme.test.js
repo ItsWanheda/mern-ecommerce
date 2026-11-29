@@ -45,6 +45,8 @@ test("semantic palette aliases are complete and scoped without conflicting globa
   assert.match(css, /\.admin-theme-boundary\s*\{\s*color-scheme:\s*dark;/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /--color-canvas:\s*16 17 20/);
+  assert.match(css, /--color-ink:\s*245 245 247/);
+  assert.match(css, /--color-muted:\s*161 161 170/);
   assert.match(css, /--color-brand:\s*168 85 247/);
   assert.match(css, /--color-brand-secondary:\s*232 121 249/);
   assert.match(css, /--color-brand-tertiary:\s*124 58 237/);
