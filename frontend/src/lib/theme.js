@@ -21,7 +21,7 @@ export const THEME_INITIALIZATION_SCRIPT = `(() => {
     root.dataset.themePreference = preference;
     root.dataset.theme = resolved;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", resolved === "dark" ? "#111318" : "#f5f7fa");
+    if (meta) meta.setAttribute("content", resolved === "dark" ? "#08090b" : "#f5f7fa");
   } catch {
     root.dataset.themePreference = "system";
     root.dataset.theme = window.matchMedia && window.matchMedia(query).matches ? "dark" : "light";
