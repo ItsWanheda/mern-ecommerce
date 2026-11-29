@@ -39,7 +39,7 @@ const SectionHeading = ({ title, href, linkLabel = "مشاهده همه" }) => (
 );
 
 const ProductGridSkeleton = ({ count = 4 }) => (
-  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+  <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
     {Array.from({ length: count }).map((_, index) => (
       <div key={index} aria-hidden="true" className="overflow-hidden rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)]">
         <div className="aspect-square animate-pulse bg-[var(--ui-surface-raised)]" />
@@ -303,8 +303,15 @@ const HomePage = ({ initialData = null }) => {
         <section id="shop-by-category" aria-labelledby="shop-by-category-heading" className="scroll-mt-28">
           <SectionHeading title="دسته‌بندی‌ها" href="/categories" />
           {!categoriesLoaded ? (
-            <div className="grid grid-cols-2 gap-2.5 min-[480px]:grid-cols-3 min-[480px]:gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-              {Array.from({ length: 5 }).map((_, index) => <div key={index} className="aspect-[1.3/1] animate-pulse rounded-2xl bg-[var(--ui-surface-raised)]" />)}
+            <div className="storefront-category-strip flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 sm:gap-4" tabIndex={0} aria-label="دسته‌بندی‌های فروشگاه">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <div key={index} className="w-[min(76vw,17rem)] shrink-0 snap-start sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)] xl:w-[calc((100%-4rem)/5)]">
+                  <div className="overflow-hidden rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)]">
+                    <div className="aspect-[1.3/1] animate-pulse bg-[var(--ui-surface-raised)]" />
+                    <div className="h-[4.25rem] animate-pulse bg-[var(--ui-surface)]" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : categoriesError && categories.length === 0 ? (
             <div role="alert" className="rounded-2xl border border-[var(--ui-danger-border)] bg-[var(--ui-danger-bg)] px-5 py-7 text-center text-sm text-[var(--ui-danger)]">
@@ -313,8 +320,12 @@ const HomePage = ({ initialData = null }) => {
               <button type="button" onClick={() => fetchCategories()} className="mt-3 inline-flex min-h-9 items-center justify-center rounded-xl border border-[var(--ui-danger-border)] px-4 text-xs font-semibold">تلاش دوباره</button>
             </div>
           ) : categories.length > 0 ? (
-            <div className="grid grid-cols-2 gap-2.5 min-[480px]:grid-cols-3 min-[480px]:gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-              {categories.map((category) => <CategoryItem key={category.href} category={category} />)}
+            <div className="storefront-category-strip flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 sm:gap-4" tabIndex={0} aria-label="دسته‌بندی‌های فروشگاه">
+              {categories.map((category) => (
+                <div key={category.href} className="w-[min(76vw,17rem)] shrink-0 snap-start sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)] xl:w-[calc((100%-4rem)/5)]">
+                  <CategoryItem category={category} />
+                </div>
+              ))}
             </div>
           ) : (
             <EmptyCollection title="هنوز دسته‌بندی فعالی ثبت نشده است" text="دسته‌بندی‌های فعال پس از ثبت توسط مدیریت فروشگاه اینجا نمایش داده می‌شوند." href="/shop" />
@@ -326,8 +337,8 @@ const HomePage = ({ initialData = null }) => {
         {campaignProducts.length > 0 && (
           <section aria-labelledby="campaign-products-heading">
             <SectionHeading title="محصولات پیشنهادها" href="/campaigns" />
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-              {campaignProducts.slice(0, 4).map((product) => <ProductCard key={product._id} product={product} />)}
+            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+              {campaignProducts.slice(0, 8).map((product) => <ProductCard key={product._id} product={product} />)}
             </div>
           </section>
         )}
@@ -335,7 +346,7 @@ const HomePage = ({ initialData = null }) => {
         <section aria-labelledby="popular-products-heading">
           <SectionHeading title="محبوب‌ترین‌ها" href="/bestsellers" />
           {featuredProducts.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
               {featuredProducts.slice(0, 8).map((product) => <ProductCard key={product._id} product={product} />)}
             </div>
           ) : (
@@ -360,8 +371,8 @@ const HomePage = ({ initialData = null }) => {
               </button>
             </div>
           ) : newestProducts.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-              {newestProducts.slice(0, 4).map((product) => <ProductCard key={product._id} product={product} />)}
+            <div className="storefront-product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+              {newestProducts.slice(0, 8).map((product) => <ProductCard key={product._id} product={product} />)}
             </div>
           ) : (
             <EmptyCollection title="محصول تازه‌ای برای نمایش وجود ندارد" text="محصولات جدید پس از ثبت در فروشگاه اینجا نمایش داده می‌شوند." href="/shop" />
