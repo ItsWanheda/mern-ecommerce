@@ -167,3 +167,21 @@ test("storefront search history, cart drawer and product comparison remain avail
   assert.match(details, /product-specification-comparison/);
   assert.match(details, /comparisonSpecificationRows/);
 });
+
+
+test("popularity sorting is based on paid-order sales rankings across search and categories", async () => {
+  const controller = await readSource("../../backend/controllers/product.controller.js");
+  const navbar = await readSource("../src/components/Navbar.jsx");
+  const category = await readSource("../src/store-pages/CategoryPage.jsx");
+  const shop = await readSource("../src/store-pages/ShopPage.jsx");
+
+  assert.match(controller, /getCachedProductSalesRanking/);
+  assert.match(controller, /paymentStatus: "paid", status: "paid"/);
+  assert.match(controller, /sortProductIdsByPopularity/);
+  assert.match(controller, /req\.query\.sort === "popular"/);
+  assert.match(controller, /sortKey === "popular"/);
+  assert.match(navbar, /\["popular", "محبوب‌ترین‌ها"\]/);
+  assert.match(category, /\["popular", "محبوب‌ترین‌ها"\]/);
+  assert.match(category, /"popular".*includes\(sort\)/);
+  assert.match(shop, /popular: "محبوب‌ترین‌ها"/);
+});
