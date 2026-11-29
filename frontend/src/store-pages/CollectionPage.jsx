@@ -14,16 +14,16 @@ const modes = {
     load: async () => (await axios.get("/products/newest?limit=24")).data.products || [],
   },
   bestsellers: {
-    title: "محبوب‌ترین‌ها",
+    title: "پرفروش‌ترین‌ها",
     path: "/bestsellers",
     load: async () => {
-      const { data } = await axios.get("/products/featured");
-      return Array.isArray(data) ? data : [];
+      const { data } = await axios.get("/products/bestsellers?limit=24");
+      return Array.isArray(data?.products) ? data.products : [];
     },
   },
   featured: {
-    title: "محبوب‌ترین‌ها",
-    path: "/bestsellers",
+    title: "منتخب فروشگاه",
+    path: "/featured-products",
     load: async () => {
       const { data } = await axios.get("/products/featured");
       return Array.isArray(data) ? data : [];
@@ -92,7 +92,7 @@ const CollectionPage = ({ type = "newest", slug: routeSlug }) => {
         )}
 
         {loading ? (
-          <div role="status" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+          <div role="status" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
             {Array.from({ length: 8 }).map((_, index) => (
               <div key={index} className="overflow-hidden rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)]">
                 <div className="aspect-square animate-pulse bg-[var(--ui-surface-raised)]" />
@@ -112,7 +112,7 @@ const CollectionPage = ({ type = "newest", slug: routeSlug }) => {
             <div className="mb-4 text-xs text-[var(--ui-muted)]" aria-live="polite">
               {new Intl.NumberFormat("fa-IR").format(products.length)} محصول
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
               {products.map((product) => <ProductCard key={product._id} product={product} />)}
             </div>
           </>
