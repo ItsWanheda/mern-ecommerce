@@ -4,7 +4,7 @@
 
 **A Persian-first, right-to-left computer hardware commerce platform built for Iranian shoppers.**
 
-A production-focused Node.js hardware storefront with Admin-managed category hierarchies, category-defined technical specifications, whole-Toman pricing, Zarinpal checkout, inventory safeguards, order tracking, and tools for customers and store administrators.
+A Persian-first Next.js and Express hardware storefront with PostgreSQL/Prisma persistence, Redis-backed sessions and rate limits, Cloudinary media, admin-managed technical categories, whole-Toman pricing, Zarinpal checkout, inventory safeguards, and order tracking.
 
 <p>
   <a href="https://github.com/ItsWanheda/mern-ecommerce/actions/workflows/feature-validation.yml"><img src="https://github.com/ItsWanheda/mern-ecommerce/actions/workflows/feature-validation.yml/badge.svg?branch=feat%2Fcomputer-hardware-store" alt="Feature branch validation" /></a>
