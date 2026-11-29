@@ -49,6 +49,17 @@ const ProductCard = ({ product }) => {
   const reviewCount = Number(reviewSummary?.count || 0);
   const discountPercent = getProductDiscountPercent(product);
   const discountedPrice = getProductDiscountedPrice(product);
+  const createdAt = product.createdAt ? new Date(product.createdAt).getTime() : Number.NaN;
+  const now = Date.now();
+  const isNewProduct = Number.isFinite(createdAt) && now >= createdAt &&
+    now - createdAt <= 14 * 24 * 60 * 60 * 1000;
+  const productBadge = Number(product.soldQuantity) > 0
+    ? "پرفروش"
+    : product.isFeatured
+      ? "منتخب فروشگاه"
+      : isNewProduct
+        ? "جدید"
+        : "";
 
   const handleAddToCart = () => {
     if (requiresCatalogUpdate)
@@ -70,7 +81,7 @@ const ProductCard = ({ product }) => {
           aria-label={`مشاهده جزئیات ${product.name}`}
           className="product-card__image-link relative block overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--ui-focus)]"
         >
-          <div className="product-card__image-frame aspect-video w-full overflow-hidden bg-transparent">
+          <div className="product-card__image-frame aspect-square w-full overflow-hidden bg-transparent">
             {productImage && !imageFailed ? (
               <img
                 src={productImage}
@@ -157,7 +168,15 @@ const ProductCard = ({ product }) => {
           </bdi>
         </Link>
 
-        <div className="mt-2 flex min-h-5 items-center justify-between gap-2">
+        <div className="mt-1 flex min-h-5 items-center">
+          {productBadge && (
+            <span className="inline-flex max-w-full items-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-accent-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--ui-accent)]">
+              {productBadge}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-1 flex min-h-5 items-center justify-between gap-2">
           {reviewCount > 0 ? (
             <span
               className="inline-flex min-w-0 items-center gap-1 text-[10px] text-[var(--ui-muted)] sm:text-[11px]"
