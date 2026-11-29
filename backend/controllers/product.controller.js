@@ -70,6 +70,65 @@ const findProductsSortedByEffectivePrice = (filter, direction, skip, limit) =>
     .maxTimeMS(1500)
     .lean();
 
+const getCachedProductSalesRanking = async () => {
+  const cacheKey = "paid_product_sales_ranking_v1";
+  const cached = await readJsonCache(cacheKey);
+  if (Array.isArray(cached)) {
+    return new Map(cached.map((item) => [
+      String(item.id),
+      { soldQuantity: Number(item.soldQuantity) || 0, orderCount: Number(item.orderCount) || 0 },
+    ]));
+  }
+
+  const paidOrders = await prisma.order.findMany({
+    where: { paymentStatus: "paid", status: "paid" },
+    select: { id: true, products: true },
+  });
+  const salesByProduct = new Map();
+  for (const order of paidOrders) {
+    for (const line of Array.isArray(order.products) ? order.products : []) {
+      const id = String(line?.product || "");
+      const quantity = Number(line?.quantity || 0);
+      if (!id || !Number.isFinite(quantity) || quantity <= 0) continue;
+      const current = salesByProduct.get(id) || { soldQuantity: 0, orderIds: new Set() };
+      current.soldQuantity += quantity;
+      current.orderIds.add(order.id);
+      salesByProduct.set(id, current);
+    }
+  }
+
+  const ranking = [...salesByProduct.entries()].map(([id, value]) => ({
+    id,
+    soldQuantity: value.soldQuantity,
+    orderCount: value.orderIds.size,
+  }));
+  await writeJsonCache(cacheKey, ranking, 60);
+  return new Map(ranking.map((item) => [item.id, item]));
+};
+
+const sortProductIdsByPopularity = (items, ranking) =>
+  items
+    .map((item) => ({
+      id: idOf(item._id),
+      createdAt: new Date(item.createdAt || 0).getTime() || 0,
+    }))
+    .sort((left, right) => {
+      const a = ranking.get(left.id) || { soldQuantity: 0, orderCount: 0 };
+      const b = ranking.get(right.id) || { soldQuantity: 0, orderCount: 0 };
+      return b.soldQuantity - a.soldQuantity ||
+        b.orderCount - a.orderCount ||
+        right.createdAt - left.createdAt ||
+        left.id.localeCompare(right.id);
+    })
+    .map((item) => item.id);
+
+const loadProductsInOrder = async (ids) => {
+  if (!ids.length) return [];
+  const records = await Product.find({ _id: { $in: ids } }).maxTimeMS(1500).lean();
+  const byId = new Map(records.map((item) => [idOf(item._id), item]));
+  return ids.map((id) => byId.get(id)).filter(Boolean);
+};
+
 const validateProductAttributes = async (category, input) => {
   const raw = input && typeof input === "object" && !Array.isArray(input) ? input : {};
   const ids = [...(category.ancestors || []), category._id];
@@ -295,6 +354,21 @@ export const getSearchedProducts = async (req, res) => {
     }
     if (minPrice !== null || maxPrice !== null) {
       filter.$and = [...(filter.$and || []), buildEffectivePriceRangeClause(minPrice, maxPrice)];
+    }
+
+    if (req.query.sort === "popular") {
+      const [candidates, ranking, total] = await Promise.all([
+        Product.find(filter).select("_id createdAt").maxTimeMS(1500).lean(),
+        getCachedProductSalesRanking(),
+        Product.countDocuments(filter).maxTimeMS(1500),
+      ]);
+      const sortedIds = sortProductIdsByPopularity(candidates, ranking);
+      const pageIds = sortedIds.slice((page - 1) * limit, page * limit);
+      const products = await loadProductsInOrder(pageIds);
+      return res.json({
+        products,
+        pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      });
     }
 
     const sortMap = {
@@ -1087,6 +1161,24 @@ export const getProductsByCategory = async (req, res) => {
       : sortKey === "oldest" ? { createdAt: 1, _id: 1 }
       : sortKey === "discount" ? { discountPercent: -1, createdAt: -1, _id: -1 }
       : { createdAt: -1, _id: -1 };
+
+    if (sortKey === "popular") {
+      const [candidates, ranking, total, priceBounds] = await Promise.all([
+        Product.find(filter).select("_id createdAt").maxTimeMS(1500).lean(),
+        getCachedProductSalesRanking(),
+        Product.countDocuments(filter).maxTimeMS(1500),
+        getCachedProductPriceBounds({ $and: baseClauses }, "category:" + slug),
+      ]);
+      const sortedIds = sortProductIdsByPopularity(candidates, ranking);
+      const pageIds = sortedIds.slice(offset, offset + limit);
+      const products = await loadProductsInOrder(pageIds);
+      return res.json({
+        products,
+        priceBounds,
+        pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+        filterOptions,
+      });
+    }
 
     const facetCacheVersion = await getProductDerivedCacheVersion();
     const facetCacheKey = "category_filter_facets_v4:" + slug + ":" + facetCacheVersion;
