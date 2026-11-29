@@ -39,6 +39,7 @@ import { resolveCategoryAttributeDefinitions } from "../lib/category-attributes.
 
 const sortOptions = [
   ["newest", "جدیدترین"],
+  ["popular", "محبوب‌ترین‌ها"],
   ["oldest", "قدیمی‌ترین"],
   ["priceAsc", "ارزان‌ترین"],
   ["priceDesc", "گران‌ترین"],
@@ -90,7 +91,7 @@ const filtersFromParams = (params) => {
   filters.maxPrice = params.get("maxPrice") || "";
   filters.inStock = params.get("inStock") === "1";
   const sort = params.get("sort");
-  if (["newest", "oldest", "priceAsc", "priceDesc", "discount", "nameAsc"].includes(sort))
+  if (["newest", "popular", "oldest", "priceAsc", "priceDesc", "discount", "nameAsc"].includes(sort))
     filters.sort = sort;
   try {
     const attributes = JSON.parse(params.get("attributes") || "{}");
