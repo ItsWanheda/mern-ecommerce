@@ -7,7 +7,7 @@
 A production-focused Node.js hardware storefront with Admin-managed category hierarchies, category-defined technical specifications, whole-Toman pricing, Zarinpal checkout, inventory safeguards, order tracking, and tools for customers and store administrators.
 
 <p>
-  <a href="https://github.com/ItsWanheda/mern-ecommerce/actions/workflows/ci.yml"><img src="https://github.com/ItsWanheda/mern-ecommerce/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI status for master" /></a>
+  <a href="https://github.com/ItsWanheda/mern-ecommerce/actions/workflows/feature-validation.yml"><img src="https://github.com/ItsWanheda/mern-ecommerce/actions/workflows/feature-validation.yml/badge.svg?branch=feat%2Fcomputer-hardware-store" alt="Feature branch validation" /></a>
   <a href="https://github.com/ItsWanheda/mern-ecommerce/blob/master/LICENSE"><img src="https://img.shields.io/badge/License-GPL--2.0-68745f?style=flat-square" alt="GNU GPL v2.0" /></a>
   <img src="https://img.shields.io/badge/Currency-IRT%20%7C%20Toman-16803c?style=flat-square" alt="IRT Toman only" />
   <img src="https://img.shields.io/badge/Payments-Zarinpal-4e7b59?style=flat-square" alt="Zarinpal only" />
@@ -32,6 +32,7 @@ A production-focused Node.js hardware storefront with Admin-managed category hie
 - Customer profile editing and saved delivery-address management, including a direct **«پروفایل و نشانی‌ها»** link in the mobile hamburger menu.
 - Admin-managed category trees with inherited technical attributes, configurable product specifications, category-specific filters, stock availability, recommendations, coupons, campaigns, and newsletter subscription management.
 - Toman-only price formatting with whole-Toman validation.
+- Light, dark, and system appearance preferences with persistence; the administrator workspace retains its separate appearance.
 
 ### 💳 Checkout and inventory
 - **Zarinpal is the only payment provider.**
