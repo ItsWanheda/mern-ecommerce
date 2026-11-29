@@ -21,7 +21,7 @@ test("theme is initialized before hydration from storage or system preference", 
   assert.match(layout, /THEME_INITIALIZATION_SCRIPT/);
   assert.match(THEME_INITIALIZATION_SCRIPT, /localStorage\.getItem/);
   assert.match(THEME_INITIALIZATION_SCRIPT, /prefers-color-scheme/);
-  assert.match(THEME_INITIALIZATION_SCRIPT, /#0f1115/);
+  assert.match(THEME_INITIALIZATION_SCRIPT, /#101114/);
   assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\.themePreference/);
   assert.match(THEME_INITIALIZATION_SCRIPT, /dataset\.theme\s*=\s*resolved/);
   assert.match(provider, /localStorage\.setItem/);
@@ -44,7 +44,7 @@ test("semantic palette aliases are complete and scoped without conflicting globa
   assert.doesNotMatch(css, /html,\s*body,\s*#root,[\s\S]{0,160}color-scheme:\s*dark/);
   assert.match(css, /\.admin-theme-boundary\s*\{\s*color-scheme:\s*dark;/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(css, /--color-canvas:\s*15 17 21/);
+  assert.match(css, /--color-canvas:\s*16 17 20/);
   assert.match(css, /--color-brand:\s*168 85 247/);
   assert.match(css, /--color-brand-secondary:\s*232 121 249/);
   assert.match(css, /--color-brand-tertiary:\s*124 58 237/);
@@ -75,19 +75,26 @@ test("browser theme-color reflects the resolved theme", async () => {
   const layout = await readSource("../app/layout.jsx");
   const provider = await readSource("../src/components/ThemeProvider.jsx");
   assert.match(layout, /name="theme-color"/);
-  assert.match(provider, /#0f1115/);
+  assert.match(provider, /#101114/);
   assert.match(provider, /#f5f7fa/);
 });
 
-test("popular products use the admin-curated collection instead of purchase ranking", async () => {
+test("home separates actual best sellers from admin-curated featured products", async () => {
   const home = await readSource("../src/store-pages/HomePage.jsx");
   const collection = await readSource("../src/store-pages/CollectionPage.jsx");
+  const bestsellersRoute = await readSource("../app/(shopping)/bestsellers/page.jsx");
+  const featuredRoute = await readSource("../app/(shopping)/featured-products/page.jsx");
 
-  assert.match(home, /محبوب‌ترین‌ها/);
+  assert.match(home, /bestSellingProducts\.slice/);
+  assert.match(home, /href="\/bestsellers"/);
   assert.match(home, /featuredProducts\.slice/);
-  assert.doesNotMatch(home, /\/products\/bestsellers/);
-  assert.match(collection, /title: "محبوب‌ترین‌ها"/);
+  assert.match(home, /href="\/featured-products"/);
+  assert.match(collection, /title: "پرفروش‌ترین‌ها"/);
+  assert.match(collection, /axios\.get\("\/products\/bestsellers\?limit=24"\)/);
+  assert.match(collection, /title: "منتخب فروشگاه"/);
   assert.match(collection, /axios\.get\("\/products\/featured"\)/);
+  assert.match(bestsellersRoute, /type="bestsellers"/);
+  assert.match(featuredRoute, /type="featured"/);
 });
 
  
@@ -124,7 +131,12 @@ test("homepage keeps categories swipeable while product sections remain vertical
   assert.match(home, /campaignProducts\.slice\(0, 8\)/);
   assert.match(home, /featuredProducts\.slice\(0, 8\)/);
   assert.match(home, /newestProducts\.slice\(0, 8\)/);
-  assert.equal((home.match(/<SectionHeading title=/g) || []).length, 5);
+  assert.match(home, /پرفروش‌ترین‌ها/);
+  assert.match(home, /منتخب فروشگاه/);
+  assert.match(home, /پیشنهادهایی برای شما/);
+  assert.match(home, /برندهای سخت‌افزار/);
+  assert.match(home, /بازدیدهای اخیر شما/);
+  assert.match(home, /2xl:grid-cols-5/);
   assert.match(css, /\.storefront-category-strip\s*\{/);
   assert.match(css, /overscroll-behavior-inline:\s*contain/);
 });
