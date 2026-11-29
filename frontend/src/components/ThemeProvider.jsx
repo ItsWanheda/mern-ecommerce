@@ -27,7 +27,7 @@ function applyThemePreference(preference, transition = false) {
   if (transition) root.dataset.themeTransition = "true";
 
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.setAttribute("content", resolvedTheme === "dark" ? "#08090b" : "#f5f7fa");
+  if (themeColor) themeColor.setAttribute("content", resolvedTheme === "dark" ? "#0f1115" : "#f5f7fa");
   return resolvedTheme;
 }
 
