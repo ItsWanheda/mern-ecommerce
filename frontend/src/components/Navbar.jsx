@@ -1131,11 +1131,20 @@ const Navbar = () => {
               {isAdminPage ? (
                 <Link
                   to="/cart"
-                  aria-label="سبد خرید"
+                  aria-label={
+                    cart.length > 0
+                      ? `سبد خرید، ${new Intl.NumberFormat("fa-IR").format(cart.length)} کالا`
+                      : "سبد خرید"
+                  }
                   className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--ui-muted)] transition hover:bg-[var(--ui-surface-raised)] hover:text-[var(--ui-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus)] lg:order-1 lg:h-10 lg:w-auto lg:gap-2 lg:px-3"
                 >
                   <ShoppingCart size={18} aria-hidden="true" />
                   <span className="hidden lg:inline">سبد خرید</span>
+                  {cart.length > 0 && (
+                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--ui-accent)] px-1.5 py-0.5 text-xs font-semibold text-[var(--ui-button-text)]">
+                      {new Intl.NumberFormat("fa-IR").format(cart.length)}
+                    </span>
+                  )}
                 </Link>
               ) : (
                 <button
