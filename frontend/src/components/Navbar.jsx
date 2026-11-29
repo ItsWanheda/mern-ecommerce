@@ -1298,7 +1298,7 @@ const Navbar = () => {
                   onSubmit={handleDesktopSearch}
                   role="search"
                   aria-label="جست‌وجوی محصولات"
-                  className="storefront-search-form flex min-h-12 min-w-0 flex-1 items-center gap-1.5 rounded-2xl border border-[var(--ui-border-strong)] bg-white p-1.5 shadow-[0_8px_26px_-20px_var(--ui-shadow-color)] transition focus-within:border-[var(--ui-accent)] focus-within:ring-4 focus-within:ring-[var(--ui-accent-soft)]"
+                  className="storefront-search-form flex min-h-12 min-w-0 flex-1 items-center gap-1.5 rounded-2xl border border-[var(--ui-border-strong)] bg-[var(--ui-surface)] p-1.5 shadow-[0_8px_26px_-20px_var(--ui-shadow-color)] transition focus-within:border-[var(--ui-accent)] focus-within:ring-4 focus-within:ring-[var(--ui-accent-soft)]"
                 >
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--ui-surface-raised)] text-[var(--ui-accent)]">
                     <Search size={18} aria-hidden="true" />
