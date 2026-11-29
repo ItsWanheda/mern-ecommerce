@@ -11,6 +11,7 @@ import { formatPrice } from "../lib/commerce";
 import { useCategoryStore } from "../stores/useCategoryStore";
 
 const sortLabels = {
+  popular: "محبوب‌ترین‌ها",
   oldest: "قدیمی‌ترین",
   priceAsc: "ارزان‌ترین",
   priceDesc: "گران‌ترین",
