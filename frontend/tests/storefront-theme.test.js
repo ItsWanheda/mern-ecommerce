@@ -43,6 +43,10 @@ test("semantic palette aliases are complete and scoped without conflicting globa
   assert.doesNotMatch(css, /html,\s*body,\s*#root,[\s\S]{0,160}color-scheme:\s*dark/);
   assert.match(css, /\.admin-theme-boundary\s*\{\s*color-scheme:\s*dark;/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /--color-canvas:\s*8 9 11/);
+  assert.match(css, /--color-brand:\s*168 85 247/);
+  assert.match(css, /storefrontVioletAmbient/);
+  assert.match(css, /rgba\(168, 85, 247/);
 });
 
 test("theme provider is applied to storefront/account shells but excluded from admin", async () => {
@@ -68,7 +72,7 @@ test("browser theme-color reflects the resolved theme", async () => {
   const layout = await readSource("../app/layout.jsx");
   const provider = await readSource("../src/components/ThemeProvider.jsx");
   assert.match(layout, /name="theme-color"/);
-  assert.match(provider, /#111318/);
+  assert.match(provider, /#08090b/);
   assert.match(provider, /#f5f7fa/);
 });
 
